@@ -41,8 +41,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Tipográfia */
 .hand { font-family: var(--hand); font-weight: 700; }
 .kicker { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-h1.title { font-family: var(--hand); font-weight: 700; font-size: 70px; line-height: .9; font-weight: 400; margin: 0; }
-h1.title small { display: block; font-family: var(--sans); font-size: 13px; letter-spacing: .32em; font-weight: 600; margin-top: 8px; color: var(--accent); }
+h1.title { font-family: var(--hand); font-weight: 400; font-size: 56px; line-height: .9; margin: 0; }
+h1.title small { display: block; font-family: var(--hand); font-size: 34px; font-weight: 400; line-height: 1; margin-top: 2px; color: var(--accent); }
 h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 2px; line-height: 1; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
@@ -58,7 +58,7 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .hero .logo { flex: none; }
 .hero .logo img { display: block; height: 168px; width: auto; }
 .hero h1.title { text-align: left; }
-.hero h1.title small { margin-top: 4px; padding-left: 4px; }
+.hero h1.title small { padding-left: 18px; }
 .special-wrap { text-align: center; }
 .ico-logo img { display: block; height: 150px; width: auto; margin: 0 auto; }
 .special { margin: 10px auto 0; display: inline-block; background: var(--accent2-soft); color: #7a5617; border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 600; }

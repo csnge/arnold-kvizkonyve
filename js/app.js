@@ -74,7 +74,7 @@
       '<div class="topbar"><div class="spacer"></div><button class="iconbtn" id="help" aria-label="Hogyan működik?">?</button></div>' +
       '<div class="hero">' +
         '<div class="logo">' + LOGO_IMG + "</div>" +
-        '<h1 class="title">Arnold<small>KVÍZKÖNYVE</small></h1>' +
+        '<h1 class="title">Arnold<small>Kvízkönyve</small></h1>' +
       "</div>" +
       (sp ? '<div class="special-wrap"><div class="special">' + sp + "</div></div>" : "") +
       '<div class="menu">' +
