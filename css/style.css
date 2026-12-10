@@ -56,7 +56,8 @@ h2 { font-family: var(--hand); font-size: 36px; margin: 4px 0 2px; line-height: 
 
 /* Kezdőképernyő */
 .hero { text-align: center; padding: 18px 0 8px; }
-.hero .head { width: 120px; height: 120px; margin: 0 auto 6px; color: var(--ink); }
+.hero .logo { width: 200px; max-width: 62vw; margin: 0 auto 2px; }
+.hero .logo svg, .ico-logo svg { display: block; width: 100%; height: auto; }
 .greeting { font-family: var(--hand); font-size: 27px; line-height: 1.1; color: var(--accent); margin: 18px 6px 4px; }
 .special { margin: 10px auto 0; display: inline-block; background: var(--accent2-soft); color: #7a5617; border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 600; }
 .menu { display: grid; gap: 12px; margin-top: 22px; }
@@ -84,6 +85,7 @@ h2 { font-family: var(--hand); font-size: 36px; margin: 4px 0 2px; line-height: 
 /* Beállító lap */
 .sheet { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-top: 12px; }
 .sheet .ico { width: 84px; height: 84px; color: var(--ink); margin: 0 auto; }
+.sheet .ico.ico-logo { width: 120px; height: auto; }
 .field { margin-top: 18px; }
 .field > label { display: block; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
 .seg { display: flex; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }

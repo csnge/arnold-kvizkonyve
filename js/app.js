@@ -35,12 +35,8 @@
   function icon(c, cls) { return '<div class="' + (cls || "ico") + '" aria-hidden="true">' + (c && c.icon || "") + "</div>"; }
   function totalQ(list) { return list.reduce(function (n, c) { return n + c.questions.length; }, 0); }
 
-  var HEAD_SVG = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M44 104 V90 C30 84 24 70 26 56 C28 36 44 24 62 25 C80 26 94 40 93 58 L100 72 L92 74 V86 C92 90 88 92 84 92 H74 V104"/>' +
-    '<path d="M54 44 C54 38 60 34 66 36 C70 32 78 34 79 40 C85 41 86 49 81 52 C82 58 74 61 70 58 C66 62 58 60 58 55 C52 55 50 47 54 44 Z" stroke-width="1.6"/>' +
-    '<path d="M70 58 C70 64 68 66 66 68" stroke-width="1.6"/>' +
-    '<circle cx="96" cy="26" r="3"/><circle cx="104" cy="14" r="5"/><path d="M84 34 L90 30" stroke-width="1.4"/>' +
-    '<path d="M14 30 l4 4 M12 44 h6 M20 18 l2 5" stroke-width="1.6"/></svg>';
+  /* Logó: nyitott könyv (egyik fele hullám), fölötte iránytű, akvarellfoltokkal. */
+  var LOGO_SVG = '<svg viewBox="0 0 160 140" aria-hidden="true"><defs><filter id="wc" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="14"/><feGaussianBlur stdDeviation="2.2"/></filter></defs><g filter="url(#wc)" opacity=".55"><ellipse cx="60" cy="98" rx="42" ry="22" fill="#e9c2ab"/><ellipse cx="112" cy="92" rx="36" ry="26" fill="#a9c7bb"/><ellipse cx="80" cy="44" rx="24" ry="22" fill="#c9d9e3"/></g><g fill="none" stroke="#1d1d1b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 10)"><circle cx="80" cy="12" r="3.2"/><path d="M77.5 15.2 h5 v2.6 h-5 z"/><circle cx="80" cy="36" r="18"/><circle cx="80" cy="36" r="14.5" stroke-width=".8"/><path d="M80 21.5 v3 M80 47.5 v3 M65.5 36 h3 M91.5 36 h3" stroke-width="1.1"/><path d="M80 25.5 L83 36 L80 46.5 L77 36 Z" stroke-width="1.1"/><path d="M80 25.5 L83 36 L77 36 Z" fill="#b9852f" stroke-width="1.1"/><circle cx="80" cy="36" r="1.2" fill="#1d1d1b"/></g><path d="M8 121 C34 115 60 116 78 123 L82 123 C100 116 126 115 152 121"/><path d="M8 121 L8 124 C34 118 60 119 78 126 L82 126 C100 119 126 118 152 124 L152 121" stroke-width="1.2"/><path d="M79 121 C64 112 38 110 12 117"/><path d="M79 119 C64 106 40 102 15 108 L12 117" stroke-width="1.3"/><path d="M79 117 C66 98 46 92 24 95 L15 108" stroke-width="1.3"/><path d="M79 116 C72 92 60 78 44 72 C40 82 44 92 50 98" stroke-width="1.3"/><path d="M79 116 C76 98 72 86 64 76" stroke-width="1"/><path d="M81 121 C90 108 96 90 110 80 C124 70 144 72 149 86 C152 95 145 102 138 99 C132 96 134 88 140 88 C143 88 145 91 143 93"/><path d="M149 86 C153 98 153 110 150 121" stroke-width="1.3"/><path d="M90 120 C98 106 106 96 120 90 C128 87 134 88 136 90" stroke-width="1.1"/><path d="M100 121 C108 110 118 103 132 103 C138 103 142 106 145 110" stroke-width="1"/><path d="M112 121 C120 115 130 113 140 115" stroke-width=".9"/><path d="M150 121 C138 121 120 120 82 123" stroke-width="1.2"/></g><g fill="#1d1d1b"><circle cx="153" cy="80" r="1.3"/><circle cx="157" cy="87" r="1"/><circle cx="146" cy="73" r="1"/><circle cx="155" cy="94" r=".8"/></g></svg>';
 
   var RANKS = [
     [90, "Aranytorkú bajnok", "Ennél jobban már csak a kvízkönyv írója tudja. Talán."],
@@ -71,7 +67,7 @@
     render(
       '<div class="topbar"><div class="spacer"></div><button class="iconbtn" id="help" aria-label="Hogyan működik?">?</button></div>' +
       '<div class="hero">' +
-        '<div class="head">' + HEAD_SVG + "</div>" +
+        '<div class="logo">' + LOGO_SVG + "</div>" +
         '<h1 class="title">Arnold<small>KVÍZKÖNYVE</small></h1>' +
         '<p class="greeting">„Mi újság van veletek, aranytorkú gyerekek?”</p>' +
         (sp ? '<div class="special">' + sp + "</div>" : "") +
@@ -119,7 +115,7 @@
       render(
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
         '<div class="sheet">' +
-          (c ? icon(c) : '<div class="ico" style="color:var(--accent)">' + HEAD_SVG + "</div>") +
+          (c ? icon(c) : '<div class="ico ico-logo">' + LOGO_SVG.replace('id="wc"', 'id="wc2"').replace('url(#wc)', 'url(#wc2)') + "</div>") +
           '<div style="text-align:center"><div class="kicker">' + (c ? (c.bonus ? "Bónuszfejezet · csak az appban" : esc(c.subtitle)) : "Az összes fejezetből") + "</div>" +
           "<h2>" + (c ? esc(c.title) : "Vegyes játék") + "</h2>" +
           (c && c.bonus ? '<p class="muted small" style="margin:6px 0 0">Szakértői szint. A bérszámfejtési számok és az Mt. a 2026-os állapotot tükrözik.</p>' : "") +

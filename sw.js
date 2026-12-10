@@ -1,5 +1,5 @@
 /* Offline gyorsítótár. Új kiadásnál emeld a verziót, hogy a telefonok frissüljenek. */
-const VERSION = "arnold-v1";
+const VERSION = "arnold-v2";
 const FILES = ["./", "index.html", "css/style.css", "js/app.js", "data/questions.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/caveat-latin-500-normal.woff2", "fonts/caveat-latin-700-normal.woff2",
