@@ -67,15 +67,18 @@
   function stopTimer() { if (timerHandle) { cancelAnimationFrame(timerHandle); timerHandle = null; } }
   function render(html) { stopTimer(); app.innerHTML = '<div class="screen">' + html + "</div>"; window.scrollTo(0, 0); }
 
+  var introPlayed = false;
   function home() {
     var sp = special();
     var bonus = BONUS[0];
     render(
       '<div class="topbar"><div class="spacer"></div><button class="iconbtn" id="help" aria-label="Hogyan működik?">?</button></div>' +
-      '<div class="hero">' +
-        '<div class="logo">' + LOGO_IMG + "</div>" +
-        '<h1 class="title">Arnold<small>KVÍZKÖNYVE</small></h1>' +
-      "</div>" +
+      /* Fejléc: középen a grafika, az iránytű két oldalán a felirat. Az intró csak az első megnyitáskor fut. */
+      '<h1 class="hero' + (introPlayed ? "" : " intro") + '" aria-label="Arnold kvízkönyve">' +
+        '<span class="t-name" aria-hidden="true">Arnold</span>' +
+        '<span class="logo">' + LOGO_IMG + "</span>" +
+        '<span class="t-sub" aria-hidden="true">' + "KVÍZKÖNYVE".split("").map(function (ch, i) { return '<i style="--i:' + i + '">' + ch + "</i>"; }).join("") + "</span>" +
+      "</h1>" +
       (sp ? '<div class="special-wrap"><div class="special">' + sp + "</div></div>" : "") +
       '<div class="menu">' +
         btn("chapters", byId["02"] || MAIN[0], "Témakörök", MAIN.length + " fejezet, a könyv sorrendjében") +
@@ -91,6 +94,7 @@
     on("#mixed", "click", function () { setup({ mode: "mixed" }); });
     on("#duel", "click", duelSetup);
     on("#bonus", "click", function () { setup({ mode: "chapter", chapterId: bonus.id }); });
+    introPlayed = true;
     on("#help", "click", helpModal);
     on("#settings", "click", settingsModal);
   }

@@ -54,11 +54,24 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
 
 /* Kezdőképernyő */
-.hero { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 0 4px; margin-top: -12px; }
-.hero .logo { flex: none; }
+/* Fejléc: középen a nyitó grafika, az iránytű (a kép magasságának ~32%-ánál) két oldalán a felirat */
+.hero { position: relative; height: 205px; margin: -10px 0 6px; font: inherit; }
+.hero .logo { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
 .hero .logo img { display: block; height: 205px; width: auto; }
-.hero h1.title { text-align: left; }
-.hero h1.title small { margin-top: 6px; padding-left: 4px; }
+.hero .t-name, .hero .t-sub { position: absolute; top: 32.3%; transform: translateY(-50%); white-space: nowrap; }
+.hero .t-name { right: calc(50% + 32px); font-family: var(--hand); font-weight: 400; font-size: 50px; line-height: 1; color: var(--ink); padding: 0 .12em; margin-top: -2px; }
+.hero .t-sub { left: calc(50% + 32px); font-family: var(--sans); font-size: 12px; letter-spacing: .26em; font-weight: 600; color: var(--accent); }
+.hero .t-sub i { font-style: normal; display: inline-block; }
+
+/* Intró: a könyv beúszik, az „Arnold” kiíródik, a KVÍZKÖNYVE betűi egyenként jönnek elő */
+.hero.intro .logo img { animation: heroIn .9s cubic-bezier(.2,.7,.2,1) both; }
+.hero.intro .t-name { animation: write 1.5s .6s cubic-bezier(.45,.05,.35,1) both; }
+.hero.intro .t-sub i { animation: letter .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(1.6s + var(--i) * 70ms); }
+@keyframes heroIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes write { from { clip-path: inset(-30% 100% -30% -10%); } to { clip-path: inset(-30% -10% -30% -10%); } }
+@keyframes letter { from { opacity: 0; transform: translateX(-8px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@media (max-width: 359px) { .hero .t-name { font-size: 40px; right: calc(50% + 28px); } .hero .t-sub { font-size: 10px; letter-spacing: .2em; left: calc(50% + 28px); } }
+@media (prefers-reduced-motion: reduce) { .hero.intro .logo img, .hero.intro .t-name, .hero.intro .t-sub i { animation: none; } }
 .special-wrap { text-align: center; }
 .ico-logo img { display: block; height: 150px; width: auto; margin: 0 auto; }
 .special { margin: 10px auto 0; display: inline-block; background: var(--accent2-soft); color: #7a5617; border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 600; }
