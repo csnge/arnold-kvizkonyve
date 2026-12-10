@@ -1,5 +1,5 @@
 /* Offline gyorsítótár. Új kiadásnál emeld a verziót, hogy a telefonok frissüljenek. */
-const VERSION = "arnold-v7";
+const VERSION = "arnold-v8";
 const FILES = ["./", "index.html", "css/style.css", "js/app.js", "data/questions.js", "manifest.webmanifest",
   "fonts/sacramento-latin-400-normal.woff2", "fonts/sacramento-latin-ext-400-normal.woff2",
   "fonts/josefin-sans-latin-wght-normal.woff2", "fonts/josefin-sans-latin-ext-wght-normal.woff2",
