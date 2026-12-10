@@ -1,7 +1,7 @@
 /* Offline gyorsítótár. Új kiadásnál emeld a verziót, hogy a telefonok frissüljenek. */
-const VERSION = "arnold-v4";
+const VERSION = "arnold-v5";
 const FILES = ["./", "index.html", "css/style.css", "js/app.js", "data/questions.js", "manifest.webmanifest",
-  "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
+  "icons/icon.svg", "img/nyito.webp", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/caveat-latin-500-normal.woff2", "fonts/caveat-latin-700-normal.woff2",
   "fonts/caveat-latin-ext-500-normal.woff2", "fonts/caveat-latin-ext-700-normal.woff2",
   "img/fejezet/01.webp", "img/fejezet/02.webp", "img/fejezet/03.webp", "img/fejezet/04.webp", "img/fejezet/05.webp",
