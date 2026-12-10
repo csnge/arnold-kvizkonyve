@@ -75,9 +75,8 @@
       '<div class="hero">' +
         '<div class="logo">' + LOGO_IMG + "</div>" +
         '<h1 class="title">Arnold<small>KVÍZKÖNYVE</small></h1>' +
-        '<p class="greeting">„Mi újság van veletek, aranytorkú gyerekek?”</p>' +
-        (sp ? '<div class="special">' + sp + "</div>" : "") +
       "</div>" +
+      (sp ? '<div class="special-wrap"><div class="special">' + sp + "</div></div>" : "") +
       '<div class="menu">' +
         btn("chapters", byId["02"] || MAIN[0], "Témakörök", MAIN.length + " fejezet, a könyv sorrendjében") +
         btn("mixed", byId["09"] || MAIN[0], "Vegyes játék", "Véletlen kérdések az összes fejezetből") +
@@ -412,7 +411,7 @@
 
   function confetti() {
     var box = document.createElement("div"); box.className = "confetti";
-    var cols = ["#2f5d50", "#b9852f", "#1d1d1b", "#b2452f", "#e3ece7"];
+    var cols = ["#2f5d50", "#b9852f", "#a9c7bb", "#b2452f", "#e3ece7"];
     for (var i = 0; i < 70; i++) {
       var e = document.createElement("i");
       e.style.left = Math.random() * 100 + "%";
