@@ -33,6 +33,12 @@
   function on(sel, ev, fn) { var el = typeof sel === "string" ? $(sel) : sel; if (el) el.addEventListener(ev, fn); }
   function onAll(sel, ev, fn) { app.querySelectorAll(sel).forEach(function (el) { el.addEventListener(ev, fn); }); }
   function icon(c, cls) { return '<div class="' + (cls || "ico") + '" aria-hidden="true">' + (c && c.icon || "") + "</div>"; }
+  /* Akvarell fejezetkép a könyv fejezetnyitóiból (img/fejezet/NN.webp); ha nincs, a vonalas ikon. */
+  var ART = { "01": 1, "02": 1, "03": 1, "04": 1, "05": 1, "06": 1, "07": 1, "08": 1, "09": 1, "10": 1 };
+  function art(c, cls) {
+    if (!c || !ART[c.id]) return icon(c, cls);
+    return '<div class="art ' + (cls || "") + '" aria-hidden="true"><img src="img/fejezet/' + c.id + '.webp" alt="" decoding="async"></div>';
+  }
   function totalQ(list) { return list.reduce(function (n, c) { return n + c.questions.length; }, 0); }
 
   /* Logó: nyitott könyv (egyik fele hullám), fölötte iránytű, akvarellfoltokkal. */
@@ -81,7 +87,7 @@
       '<div class="footer">' + (totalQ(MAIN) + totalQ(BONUS)) + " kérdés · Boldog karácsonyt, Arnold!" +
         '<br><button class="linkbtn" id="settings">Beállítások</button></div>'
     );
-    function btn(id, c, t, s) { return '<button class="bigbtn" id="' + id + '">' + icon(c) + "<div><b>" + t + "</b><span>" + s + "</span></div></button>"; }
+    function btn(id, c, t, s) { return '<button class="bigbtn" id="' + id + '">' + art(c) + "<div><b>" + t + "</b><span>" + s + "</span></div></button>"; }
     on("#chapters", "click", chapters);
     on("#mixed", "click", function () { setup({ mode: "mixed" }); });
     on("#duel", "click", duelSetup);
@@ -96,7 +102,7 @@
       '<div class="kicker">Témakörök</div><h2>Válassz fejezetet!</h2><p class="muted small" style="margin:0 0 14px">A könyv fejezetei, ugyanazokkal a kérdésekkel.</p>' +
       '<div class="grid">' + CH.map(function (c) {
         var best = store.get("best:" + c.id, null);
-        return '<button class="chapter" data-id="' + c.id + '">' + icon(c) + "<b>" + esc(c.title) + "</b>" +
+        return '<button class="chapter" data-id="' + c.id + '">' + art(c) + "<b>" + esc(c.title) + "</b>" +
           (c.bonus ? '<span class="tag" style="margin:0;align-self:flex-start">Bónusz</span>' : "") +
           '<div class="meta">' + c.questions.length + " kérdés" + (best != null ? ' · <span class="best">csúcs: ' + best + "%</span>" : "") + "</div></button>";
       }).join("") + "</div>"
@@ -115,7 +121,7 @@
       render(
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
         '<div class="sheet">' +
-          (c ? icon(c) : '<div class="ico ico-logo">' + LOGO_SVG.replace('id="wc"', 'id="wc2"').replace('url(#wc)', 'url(#wc2)') + "</div>") +
+          (c ? art(c) : '<div class="ico ico-logo">' + LOGO_SVG.replace('id="wc"', 'id="wc2"').replace('url(#wc)', 'url(#wc2)') + "</div>") +
           '<div style="text-align:center"><div class="kicker">' + (c ? (c.bonus ? "Bónuszfejezet · csak az appban" : esc(c.subtitle)) : "Az összes fejezetből") + "</div>" +
           "<h2>" + (c ? esc(c.title) : "Vegyes játék") + "</h2>" +
           (c && c.bonus ? '<p class="muted small" style="margin:6px 0 0">Szakértői szint. A bérszámfejtési számok és az Mt. a 2026-os állapotot tükrözik.</p>' : "") +
