@@ -134,6 +134,9 @@ input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid
 .opts { display: grid; gap: 10px; margin-top: 16px; }
 .opt { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 14px; font-size: 17px; min-height: 56px; transition: border-color .15s, background .15s, opacity .2s; }
 .opt .l { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.opts.letters { grid-template-columns: 1fr 1fr; }
+.opts.letters .opt { justify-content: center; }
+.opts.letters .opt .l { width: 34px; height: 34px; font-size: 16px; }
 .opt:not(:disabled):hover { border-color: var(--ink); }
 .opt.good { background: var(--good-soft); border-color: var(--good); }
 .opt.good .l { background: var(--good); border-color: var(--good); color: #fff; }

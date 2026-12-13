@@ -231,8 +231,8 @@
     if (q.type === "mc") {
       render(head +
         '<div class="qcard"><div class="qtext">' + q.q + "</div>" + (q.img ? '<img class="qimg" src="' + q.img + '" alt="">' : "") + "</div>" +
-        '<div class="opts">' + item.order.map(function (oi, pos) {
-          return '<button class="opt" data-oi="' + oi + '"><span class="l">' + LETTERS[pos] + "</span><span>" + q.opts[oi] + "</span></button>";
+        '<div class="opts' + (q.img ? " letters" : "") + '">' + item.order.map(function (oi, pos) {
+          return '<button class="opt" data-oi="' + oi + '"><span class="l">' + LETTERS[pos] + "</span>" + (q.img ? "" : "<span>" + q.opts[oi] + "</span>") + "</button>";
         }).join("") + "</div>" +
         '<div id="after"></div>');
       onAll(".opt", "click", function (e) { answerMC(+e.currentTarget.dataset.oi); });
