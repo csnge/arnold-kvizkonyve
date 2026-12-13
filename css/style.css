@@ -55,10 +55,10 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 
 /* Kezdőképernyő */
 /* Fejléc: középen a nyitó grafika, az iránytű (a kép magasságának ~32%-ánál) két oldalán a felirat */
-.hero { position: relative; height: 205px; margin: -46px 0 6px; font: inherit; }
+.hero { position: relative; height: 134px; margin: -35px 0 10px; font: inherit; }
 .hero .logo { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
-.hero .logo img { display: block; height: 205px; width: auto; }
-.hero .t-name, .hero .t-sub { position: absolute; top: 32.3%; transform: translateY(-50%); white-space: nowrap; }
+.hero .logo img { display: block; height: 134px; width: auto; }
+.hero .t-name, .hero .t-sub { position: absolute; top: 39.8%; transform: translateY(-50%); white-space: nowrap; }
 .hero .t-name { right: calc(50% + 32px); font-family: var(--hand); font-weight: 400; font-size: 44px; line-height: 1; color: var(--ink); padding: 0 .12em; margin-top: -2px; }
 .hero .t-sub { left: calc(50% + 32px); font-family: var(--sans); font-size: 16px; letter-spacing: .14em; font-weight: 600; color: var(--accent); }
 .hero .t-sub i { font-style: normal; display: inline-block; }
@@ -73,7 +73,7 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 @media (max-width: 359px) { .hero .t-name { font-size: 36px; right: calc(50% + 28px); } .hero .t-sub { font-size: 13px; letter-spacing: .1em; left: calc(50% + 28px); } }
 @media (prefers-reduced-motion: reduce) { .hero.intro .logo img, .hero.intro .t-name, .hero.intro .t-sub i { animation: none; } }
 .special-wrap { text-align: center; }
-.ico-logo img { display: block; height: 150px; width: auto; margin: 0 auto; }
+.ico-logo img { display: block; height: 100px; width: auto; margin: 0 auto; }
 .special { margin: 10px auto 0; display: inline-block; background: var(--accent2-soft); color: #7a5617; border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 600; }
 .menu { display: grid; gap: 12px; margin-top: 14px; }
 .bigbtn { display: flex; align-items: center; gap: 14px; text-align: left; background: var(--card); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 16px 18px; box-shadow: 3px 3px 0 var(--ink); transition: transform .1s, box-shadow .1s; }
