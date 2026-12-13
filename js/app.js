@@ -34,7 +34,7 @@
   function onAll(sel, ev, fn) { app.querySelectorAll(sel).forEach(function (el) { el.addEventListener(ev, fn); }); }
   function icon(c, cls) { return '<div class="' + (cls || "ico") + '" aria-hidden="true">' + (c && c.icon || "") + "</div>"; }
   /* Akvarell fejezetkép a könyv fejezetnyitóiból (img/fejezet/NN.webp); ha nincs, a vonalas ikon. */
-  var ART = { "01": 1, "02": 1, "03": 1, "04": 1, "05": 1, "06": 1, "07": 1, "08": 1, "09": 1, "10": 1 };
+  var ART = { "01": 1, "02": 1, "03": 1, "04": 1, "05": 1, "06": 1, "07": 1, "08": 1, "09": 1, "10": 1, "11": 1 };
   function art(c, cls) {
     if (!c || !ART[c.id]) return icon(c, cls);
     return '<div class="art ' + (cls || "") + '" aria-hidden="true"><img src="img/fejezet/' + c.id + '.webp" alt="" decoding="async"></div>';
@@ -84,7 +84,7 @@
         btn("chapters", byId["02"] || MAIN[0], "Témakörök", MAIN.length + " fejezet, a könyv sorrendjében") +
         btn("mixed", byId["09"] || MAIN[0], "Vegyes játék", "Véletlen kérdések az összes fejezetből") +
         btn("duel", byId["05"] || MAIN[0], "Párbaj", "Két játékos, egy telefon, felváltva") +
-        (bonus ? '<button class="bigbtn bonus" id="bonus">' + icon(bonus) + '<div><b>' + esc(bonus.title) + '<span class="tag">Bónusz</span></b><span>Csak az appban: ' + esc(bonus.subtitle) + ". Nagyon nehéz!</span></div></button>" : "") +
+        (bonus ? '<button class="bigbtn bonus" id="bonus">' + art(bonus) + '<div><b>' + esc(bonus.title) + '<span class="tag">Bónusz</span></b><span>Csak az appban' + (bonus.subtitle ? ": " + esc(bonus.subtitle) : "") + ". Nagyon nehéz!</span></div></button>" : "") +
       "</div>" +
       '<div class="footer">' + (totalQ(MAIN) + totalQ(BONUS)) + " kérdés · Boldog karácsonyt, Arnold!" +
         '<br><button class="linkbtn" id="settings">Beállítások</button></div>'
