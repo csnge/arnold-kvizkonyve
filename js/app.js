@@ -84,7 +84,7 @@
         btn("chapters", byId["02"] || MAIN[0], "Témakörök", MAIN.length + " fejezet, a könyv sorrendjében") +
         btn("mixed", byId["09"] || MAIN[0], "Vegyes játék", "Véletlen kérdések az összes fejezetből") +
         btn("duel", byId["05"] || MAIN[0], "Párbaj", "Két játékos, egy telefon, felváltva") +
-        (bonus ? '<button class="bigbtn" id="bonus">' + art(bonus) + '<div><span class="kicker">Bónusz</span><b>' + esc(bonus.title) + "</b></div></button>" : "") +
+        (bonus ? '<button class="bigbtn" id="bonus">' + art(bonus) + '<div><b>Bónusz</b><span>' + esc(bonus.title) + "</span></div></button>" : "") +
       "</div>" +
       '<div class="footer">' + (totalQ(MAIN) + totalQ(BONUS)) + " kérdés · Boldog karácsonyt, Arnold!" +
         '<br><button class="linkbtn" id="settings">Beállítások</button></div>'
