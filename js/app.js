@@ -14,7 +14,6 @@
   var app = document.getElementById("app");
   var LETTERS = ["A", "B", "C", "D"];
   var FACT_EVERY = 5;
-  var JOKERS = 2;
 
   /* ---------- tárolás (localStorage, hibatűrően) ---------- */
   var store = {
@@ -208,7 +207,7 @@
 
   function startGame(o) {
     if (!o.list.length) { alert("Ehhez a beállításhoz nincs kérdés."); return; }
-    G = Object.assign({ i: 0, score: 0, jokers: JOKERS, answers: [], duel: [0, 0], factsShown: {}, sinceFact: 0 }, o);
+    G = Object.assign({ i: 0, score: 0, answers: [], duel: [0, 0], factsShown: {}, sinceFact: 0 }, o);
     G.list = G.list.map(function (q) {
       var p = { q: q, order: [0, 1, 2, 3] };
       if (q.type === "mc" && q.shuffle) p.order = shuffle(p.order);
@@ -235,15 +234,8 @@
         '<div class="opts">' + item.order.map(function (oi, pos) {
           return '<button class="opt" data-oi="' + oi + '"><span class="l">' + LETTERS[pos] + "</span><span>" + q.opts[oi] + "</span></button>";
         }).join("") + "</div>" +
-        (duel ? "" : '<div class="tools"><button class="joker" id="half"' + (G.jokers ? "" : " disabled") + ">½ Felező (" + G.jokers + ")</button></div>") +
         '<div id="after"></div>');
       onAll(".opt", "click", function (e) { answerMC(+e.currentTarget.dataset.oi); });
-      on("#half", "click", function (e) {
-        if (!G.jokers) return;
-        G.jokers--; e.currentTarget.disabled = true; e.currentTarget.textContent = "½ Felező (" + G.jokers + ")";
-        var wrong = shuffle([0, 1, 2, 3].filter(function (x) { return x !== q.correct; })).slice(0, 2);
-        wrong.forEach(function (w) { var b = $('.opt[data-oi="' + w + '"]'); b.classList.add("gone"); b.disabled = true; });
-      });
     } else {
       render(head +
         '<div class="flip" id="flip" role="button" tabindex="0" aria-label="Kártya megfordítása"><div class="flip-inner">' +
@@ -285,7 +277,6 @@
       if (x === q.correct) b.classList.add("good");
       else if (x === oi) b.classList.add("bad");
     });
-    var half = $("#half"); if (half) half.disabled = true;
     record(ok ? 1 : 0);
     var correctText = q.opts[q.correct];
     var verdict = oi === -1 ? "Lejárt az idő!" : ok ? pick(["Pontosan!", "Így van!", "Telitalálat!", "Szép!"]) : "Nem talált.";
@@ -440,7 +431,6 @@
     modal("<h3>Hogyan működik?</h3><ul>" +
       "<li><b>Feleletválasztós kérdés:</b> koppints a válaszra, és rögtön látod, jó-e. A sorrend minden játékban más, mint a könyvben.</li>" +
       "<li><b>Nyitott kérdés:</b> semmit nem kell beírni. Gondold végig a választ, aztán koppints a kártyára, és megfordul. Utána te döntöd el: tudtad, félig tudtad, vagy nem.</li>" +
-      "<li><b>½ Felező:</b> játékonként kétszer elvehetsz két rossz választ.</li>" +
       "<li><b>💡 Tudtad?</b> Néhány kérdésenként egy érdekesség a fejezetből.</li>" +
       "<li><b>Párbaj:</b> két játékos felváltva, egy telefonon. A nyitott kérdésnél a másik játékos a bíró.</li>" +
       "<li><b>Hibáim:</b> a végén újrajátszhatod, ami nem ment.</li>" +
