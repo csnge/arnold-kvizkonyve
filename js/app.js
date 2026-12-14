@@ -85,7 +85,7 @@
         btn("duel", byId["05"] || MAIN[0], "Párbaj", "Két játékos, egy telefon, felváltva") +
         (bonus ? '<button class="bigbtn" id="bonus">' + art(bonus) + '<div><b>Bónusz</b><span>' + esc(bonus.title) + "</span></div></button>" : "") +
       "</div>" +
-      '<div class="footer">' + (totalQ(MAIN) + totalQ(BONUS)) + " kérdés · Boldog karácsonyt, Arnold!" +
+      '<div class="footer">' + "Boldog karácsonyt, Arnold!" +
         '<br><button class="linkbtn" id="settings">Beállítások</button></div>'
     );
     function btn(id, c, t, s) { return '<button class="bigbtn" id="' + id + '">' + art(c) + "<div><b>" + t + "</b><span>" + s + "</span></div></button>"; }
@@ -124,11 +124,10 @@
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
         '<div class="sheet">' +
           (c ? art(c) : '<div class="ico ico-logo">' + LOGO_IMG + "</div>") +
-          '<div style="text-align:center"><div class="kicker">' + (c ? (c.bonus ? "Bónuszfejezet · csak az appban" : esc(c.subtitle)) : "Az összes fejezetből") + "</div>" +
+          '<div style="text-align:center">' +
           "<h2>" + (c ? esc(c.title) : "Vegyes játék") + "</h2>" +
-          (c && c.bonus ? '<p class="muted small" style="margin:6px 0 0">Szakértői szint. A bérszámfejtési számok és az Mt. a 2026-os állapotot tükrözik.</p>' : "") +
           "</div>" +
-          '<div class="field"><label>Kérdések száma</label>' + seg("count", [[10, "10"], [20, "20"], [0, "Mind (" + n + ")"]], cfg.count) + "</div>" +
+          '<div class="field"><label>Kérdések száma</label>' + countSeg(cfg, n) + "</div>" +
           '<div class="field"><label>Kérdéstípus</label>' + seg("type", [["all", "Vegyesen"], ["mc", "Válaszos"], ["open", "Nyitott"]], cfg.type) + "</div>" +
           '<div class="field"><label>Időzítő</label>' + seg("timer", [[0, "Nincs"], [30, "30 mp"], [60, "60 mp"]], cfg.timer) + "</div>" +
           '<button class="primary" id="go">Indulhat!</button>' +
@@ -136,11 +135,12 @@
       );
       on("#back", "click", c ? (opt.from === "home" ? home : chapters) : home);
       bindSeg(cfg, draw);
+      on("#countpick", "change", function (e) { cfg.count = +e.target.value; draw(); });
       on("#go", "click", function () {
         settings.timer = cfg.timer; saveSettings();
         var list = filterType(pool, cfg.type);
         list = c ? orderForChapter(list, cfg.count) : shuffle(list);
-        if (cfg.count) list = list.slice(0, cfg.count);
+        list = list.slice(0, Math.min(cfg.count, list.length));
         startGame({ mode: c ? "chapter" : "mixed", chapterId: c && c.id, list: list, timer: cfg.timer,
           bestKey: c ? c.id : "mixed", label: c ? c.title : "Vegyes játék" });
       });
@@ -151,6 +151,20 @@
   // Egy fejezeten belül: ha mind kell, a könyv sorrendje (könnyebbtől a nehezebbig), egyébként véletlen válogatás.
   function orderForChapter(list, count) { return count && count < list.length ? shuffle(list) : list.slice(); }
 
+  // Kérdések száma: 10 · 20 · pörgethető számválasztó (telefonon görgethető kerék), a legnagyobb szám = az összes kérdés
+  function countSeg(cfg, n) {
+    var nums = [];
+    for (var k = 5; k < n; k += 5) nums.push(k);
+    nums.push(n);
+    var custom = cfg.count !== 10 && cfg.count !== 20;
+    if (custom && cfg.count > n) cfg.count = n;
+    return '<div class="seg" data-name="count">' +
+      [10, 20].map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (cfg.count === v) + '">' + v + "</button>"; }).join("") +
+      '<label class="segpick" aria-pressed="' + custom + '"><span>' + (custom ? cfg.count + " ▾" : "Más ▾") + "</span>" +
+      '<select id="countpick" aria-label="Kérdések száma">' + (custom ? "" : "<option disabled selected>Hány kérdés?</option>") + nums.map(function (v) {
+        return '<option value="' + v + '"' + (custom && v === cfg.count ? " selected" : "") + ">" + v + "</option>";
+      }).join("") + "</select></label></div>";
+  }
   function seg(name, items, val) {
     return '<div class="seg" data-name="' + name + '">' + items.map(function (it) {
       return '<button type="button" data-v="' + it[0] + '" aria-pressed="' + (String(it[0]) === String(val)) + '">' + it[1] + "</button>";
@@ -243,6 +257,7 @@
             (q.asker ? '<div class="asker">💬 Kérdező: ' + q.asker + "</div>" : "") +
             '<div class="hint">Gondold végig · koppints a megoldásért</div></div>' +
           '<div class="qcard face back"><div class="kicker">Megoldás</div><div class="answer">' + q.a + "</div>" +
+            (q.expl ? '<div class="expl">' + cap(q.expl) + "</div>" : "") +
             '<div class="hint" id="backhint">Na, hogy ment?</div></div>' +
         "</div></div>" +
         '<div id="after"></div>');
@@ -282,7 +297,8 @@
     var verdict = oi === -1 ? "Lejárt az idő!" : ok ? pick(["Pontosan!", "Így van!", "Telitalálat!", "Szép!"]) : "Nem talált.";
     $("#after").innerHTML =
       '<div class="feedback ' + (ok ? "good" : "bad") + '"><b class="verdict">' + verdict + "</b>" +
-      (ok ? "" : "A helyes válasz: <strong>" + correctText + "</strong>. ") + cap(q.expl) + "</div>" +
+      (ok ? "" : '<div class="right">A helyes válasz: <strong>' + correctText + "</strong></div>") +
+      (q.expl ? '<div class="expl">' + cap(q.expl) + "</div>" : "") + "</div>" +
       '<button class="primary next" id="next">' + nextLabel() + "</button>";
     on("#next", "click", advance);
     $("#next").focus({ preventScroll: true });
@@ -429,12 +445,10 @@
   }
   function helpModal() {
     modal("<h3>Hogyan működik?</h3><ul>" +
-      "<li><b>Feleletválasztós kérdés:</b> koppints a válaszra, és rögtön látod, jó-e. A sorrend minden játékban más, mint a könyvben.</li>" +
-      "<li><b>Nyitott kérdés:</b> semmit nem kell beírni. Gondold végig a választ, aztán koppints a kártyára, és megfordul. Utána te döntöd el: tudtad, félig tudtad, vagy nem.</li>" +
-      "<li><b>💡 Tudtad?</b> Néhány kérdésenként egy érdekesség a fejezetből.</li>" +
-      "<li><b>Párbaj:</b> két játékos felváltva, egy telefonon. A nyitott kérdésnél a másik játékos a bíró.</li>" +
-      "<li><b>Hibáim:</b> a végén újrajátszhatod, ami nem ment.</li>" +
-      "<li>Kezdőképernyőre is teheted, és utána internet nélkül is működik.</li></ul>");
+      "<li><b>Válaszos kérdés:</b> koppints a jó válaszra.</li>" +
+      "<li><b>Nyitott kérdés:</b> gondold végig, aztán koppints a kártyára, és megnézheted a megoldást. Utána jelöld: tudtad, félig vagy nem.</li>" +
+      "<li><b>Párbaj:</b> ketten játszotok egy telefonon, felváltva.</li>" +
+      "<li>A végén újrajátszhatod, ami nem ment.</li></ul>");
   }
   function settingsModal() {
     var m = modal("<h3>Beállítások</h3>" +
