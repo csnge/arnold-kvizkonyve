@@ -19,8 +19,6 @@
     get: function (k, d) { try { var v = localStorage.getItem("arnold:" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem("arnold:" + k, JSON.stringify(v)); } catch (e) { /* privát mód */ } }
   };
-  var settings = Object.assign({ timer: 0 }, store.get("settings", {}));
-  function saveSettings() { store.set("settings", settings); }
 
   /* Már lejátszott kérdések: amíg van még nem látott kérdés, az app azokat adja.
      Ha egy kérdéskörből elfogytak, az a kör elölről kezdődik. */
@@ -131,7 +129,8 @@
   function setup(opt) {
     var c = opt.chapterId ? byId[opt.chapterId] : null;
     var pool = c ? c.questions : [].concat.apply([], MAIN.map(function (x) { return x.questions; }));
-    var cfg = { count: c ? 10 : 20, type: "all", timer: settings.timer };
+    // Belépéskor mindig az első lehetőség van kiválasztva (10 kérdés · Vegyesen · Nincs időzítő)
+    var cfg = { count: 10, type: "all", timer: 0 };
     function draw() {
       var n = filterType(pool, cfg.type).length;
       render(
@@ -152,7 +151,6 @@
       on("#countpick", "click", function (e) { e.stopPropagation(); countPicker(cfg, n, draw); });
       on("#timerpick", "click", function (e) { e.stopPropagation(); timerPicker(cfg, draw); });
       on("#go", "click", function () {
-        settings.timer = cfg.timer; saveSettings();
         var list = filterType(pool, cfg.type);
         list = c && cfg.count >= list.length ? list : pickFresh(list, cfg.count);
         startGame({ mode: c ? "chapter" : "mixed", chapterId: c && c.id, list: list, timer: cfg.timer,
@@ -239,9 +237,8 @@
 
   /* Párbaj beállítása */
   function duelSetup() {
-    // A játékosneveket nem jegyezzük meg (csak az első mező van előre kitöltve), a többi beállítást igen.
-    var saved = store.get("duel", {}) || {};
-    var cfg = { p1: "Arnold", p2: "", source: saved.source || "mixed", per: saved.per || 5, timer: saved.timer != null ? saved.timer : 20 };
+    // Belépéskor mindig az első lehetőség van kiválasztva; a játékosneveket sem jegyezzük meg (az első mezőben Arnold).
+    var cfg = { p1: "Arnold", p2: "", source: "mixed", per: 5, timer: 0 };
     function draw() {
       render(
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
@@ -269,7 +266,6 @@
       on("#go", "click", function () {
         grab();
         cfg.p1 = cfg.p1 || "1. játékos"; cfg.p2 = cfg.p2 || "2. játékos";
-        store.set("duel", { source: cfg.source, per: cfg.per, timer: cfg.timer });
         var pool = cfg.source === "mixed" ? [].concat.apply([], MAIN.map(function (x) { return x.questions; })) : byId[cfg.source].questions;
         var list = pickFresh(pool, cfg.per * 2);
         startGame({ mode: "duel", list: list, timer: cfg.timer, players: [cfg.p1, cfg.p2], label: "Párbaj" });
