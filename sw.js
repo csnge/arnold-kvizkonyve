@@ -1,7 +1,8 @@
 /* Offline gyorsítótár. Új kiadásnál emeld a verziót, hogy a telefonok frissüljenek. */
-const VERSION = "arnold-v27";
+const VERSION = "arnold-v28";
 const FILES = ["./", "index.html", "css/style.css", "js/app.js", "data/questions.js", "manifest.webmanifest",
-  "fonts/sacramento-latin-400-normal.woff2", "fonts/sacramento-latin-ext-400-normal.woff2",
+  "fonts/playfair-display-latin-400-italic.woff2", "fonts/playfair-display-latin-ext-400-italic.woff2",
+  "fonts/nunito-sans-latin-wght-normal.woff2", "fonts/nunito-sans-latin-ext-wght-normal.woff2",
   "fonts/josefin-sans-latin-wght-normal.woff2", "fonts/josefin-sans-latin-ext-wght-normal.woff2",
   "icons/icon.svg", "img/nyito.webp", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "img/fejezet/01.webp", "img/fejezet/02.webp", "img/fejezet/03.webp", "img/fejezet/04.webp", "img/fejezet/05.webp",

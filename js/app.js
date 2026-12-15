@@ -87,11 +87,11 @@
     var bonus = BONUS[0];
     render(
       '<div class="topbar"><div class="spacer"></div>' +
-        (isInstalled() ? "" : '<button class="pill dl" id="install">' + DL_ICON + "Letöltés</button>") +
+        (isInstalled() ? "" : '<button class="iconbtn" id="install" aria-label="App letöltése" title="App letöltése">' + DL_ICON + "</button>") +
         '<button class="iconbtn" id="help" aria-label="Hogyan működik?">?</button></div>' +
       /* Fejléc: középen a grafika, az iránytű két oldalán a felirat. Az intró csak az első megnyitáskor fut. */
       '<h1 class="hero' + (introPlayed ? "" : " intro") + '" aria-label="Arnold kvízkönyve">' +
-        '<span class="t-name" aria-hidden="true">Arnold</span>' +
+        '<span class="t-name" aria-hidden="true">ARNOLD</span>' +
         '<span class="logo">' + LOGO_IMG + "</span>" +
         '<span class="t-sub" aria-hidden="true">' + "KVÍZKÖNYVE".split("").map(function (ch, i) { return '<i style="--i:' + i + '">' + ch + "</i>"; }).join("") + "</span>" +
       "</h1>" +
@@ -119,7 +119,8 @@
   function chapters() {
     render(
       '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
-      '<div class="kicker">Témakörök</div><h2>Válassz fejezetet!</h2><p class="muted small" style="margin:0 0 14px">A könyv fejezetei, ugyanazokkal a kérdésekkel.</p>' +
+      '<div style="text-align:center"><h2>Válassz fejezetet!</h2><div class="kicker tilde">Témakörök</div>' +
+      '<p class="muted small" style="margin:8px 0 14px">A könyv fejezetei, ugyanazokkal a kérdésekkel.</p></div>' +
       '<div class="grid">' + CH.map(function (c) {
         var best = store.get("best:" + c.id, null);
         return '<button class="chapter" data-id="' + c.id + '">' + art(c) + "<b>" + esc(c.title) + "</b>" +
@@ -196,16 +197,18 @@
 
   /* Párbaj beállítása */
   function duelSetup() {
-    var cfg = Object.assign({ p1: "Arnold", p2: "", source: "mixed", per: 5, timer: 30 }, store.get("duel", {}));
+    // A játékosneveket nem jegyezzük meg (csak az első mező van előre kitöltve), a többi beállítást igen.
+    var saved = store.get("duel", {}) || {};
+    var cfg = { p1: "Arnold", p2: "", source: saved.source || "mixed", per: saved.per || 5, timer: saved.timer != null ? saved.timer : 30 };
     function draw() {
       render(
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
-        '<div class="sheet">' + icon(byId["05"]) +
-          '<div style="text-align:center"><div class="kicker">Két játékos · egy telefon</div><h2>Párbaj</h2>' +
-          '<p class="muted small" style="margin:6px 0 0">Felváltva jöttök. A nyitott kérdéseknél a válaszodat a másik játékos fogadja el.</p></div>' +
+        '<div class="sheet">' + art(byId["05"]) +
+          '<div style="text-align:center"><h2>Párbaj</h2><div class="kicker tilde">Két játékos · egy telefon</div>' +
+          '<p class="muted small" style="margin:10px 0 0">Felváltva következtek. A nyitott kérdéseknél a válaszodat a másik játékos fogadja el.</p></div>' +
           '<div class="field"><label>Játékosok</label><div class="row2">' +
-            '<input class="text" id="p1" maxlength="16" placeholder="1. játékos" value="' + esc(cfg.p1) + '">' +
-            '<input class="text" id="p2" maxlength="16" placeholder="2. játékos" value="' + esc(cfg.p2) + '"></div></div>' +
+            '<input class="text" id="p1" maxlength="16" placeholder="1. játékos" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(cfg.p1) + '">' +
+            '<input class="text" id="p2" maxlength="16" placeholder="2. játékos" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(cfg.p2) + '"></div></div>' +
           '<div class="field"><label>Kérdések</label><select class="text" id="source">' +
             '<option value="mixed">Vegyes, az összes fejezetből</option>' +
             CH.map(function (c) { return '<option value="' + c.id + '"' + (cfg.source === c.id ? " selected" : "") + ">" + esc(c.title) + (c.bonus ? " (bónusz)" : "") + "</option>"; }).join("") +
@@ -223,7 +226,7 @@
       on("#go", "click", function () {
         grab();
         cfg.p1 = cfg.p1 || "1. játékos"; cfg.p2 = cfg.p2 || "2. játékos";
-        store.set("duel", cfg);
+        store.set("duel", { source: cfg.source, per: cfg.per, timer: cfg.timer });
         var pool = cfg.source === "mixed" ? [].concat.apply([], MAIN.map(function (x) { return x.questions; })) : byId[cfg.source].questions;
         var list = pickFresh(pool, cfg.per * 2);
         startGame({ mode: "duel", list: list, timer: cfg.timer, players: [cfg.p1, cfg.p2], label: "Párbaj" });
@@ -381,7 +384,7 @@
       var a = G.duel[0], b = G.duel[1];
       var winner = a === b ? "Döntetlen!" : esc(G.players[a > b ? 0 : 1]) + " nyert!";
       render(
-        '<div class="result"><div class="kicker">Párbaj vége</div><div class="rank" style="font-size:44px">' + winner + "</div>" +
+        '<div class="result"><div class="kicker tilde">Párbaj vége</div><div class="rank">' + winner + "</div>" +
         '<div class="duel-res"><div class="p ' + (a > b ? "win" : "") + '"><b>' + fmt(a) + "</b>" + esc(G.players[0]) + '</div><div class="vs">vs</div>' +
         '<div class="p ' + (b > a ? "win" : "") + '"><b>' + fmt(b) + "</b>" + esc(G.players[1]) + "</div></div></div>" +
         '<button class="primary" id="again">Visszavágó</button><button class="secondary" id="home">Főmenü</button>' + review
@@ -399,8 +402,8 @@
       if (prev == null || p > prev) { store.set("best:" + G.bestKey, p); newBest = prev != null; }
     }
     render(
-      '<div class="result"><div class="kicker">' + esc(G.label) + "</div>" +
-        '<div class="score-big">' + fmt(G.score) + '<span style="font-size:40px;color:var(--muted)">/' + n + "</span></div>" +
+      '<div class="result"><div class="kicker tilde">' + esc(G.label) + "</div>" +
+        '<div class="score-big">' + fmt(G.score) + '<span style="font-size:36px;color:var(--muted)"> / ' + n + "</span></div>" +
         '<div class="pct">' + p + "%</div>" +
         (newBest ? '<span class="newbest">Új rekord!</span>' : "") +
       "</div>" +
@@ -496,15 +499,24 @@
     if (e.key === " " && $("#flip") && !$("#flip").classList.contains("flipped")) { e.preventDefault(); flipOpen(); }
   });
 
-  /* ---------- hó decemberben ---------- */
+  /* ---------- hó decemberben: hatágú pelyhek, lassan, ringatózva ---------- */
   if (isDecember()) {
+    var FLAKE = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">' +
+      [0, 60, 120].map(function (r) {
+        return '<g transform="rotate(' + r + ')"><path d="M0 -10.5V10.5"/><path d="M-2.6 -8.2 0 -6 2.6 -8.2M-2.6 8.2 0 6 2.6 8.2M-3 -4.2 0 -2.6 3 -4.2M-3 4.2 0 2.6 3 4.2"/></g>';
+      }).join("") + "</g></svg>";
     var s = document.createElement("div"); s.className = "snow"; s.setAttribute("aria-hidden", "true");
-    for (var i = 0; i < 18; i++) {
-      var f = document.createElement("i"); f.textContent = "✻";
+    for (var i = 0; i < 22; i++) {
+      var f = document.createElement("i"), size = 7 + Math.random() * 11;
+      f.innerHTML = "<b>" + FLAKE + "</b>";
       f.style.left = Math.random() * 100 + "%";
-      f.style.fontSize = 8 + Math.random() * 10 + "px";
-      f.style.animationDuration = 10 + Math.random() * 14 + "s";
-      f.style.animationDelay = -Math.random() * 20 + "s";
+      f.style.width = f.style.height = size + "px";
+      f.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+      var dur = 18 + Math.random() * 16;                      // lassú esés (18–34 mp)
+      f.style.animationDuration = dur + "s";
+      f.style.animationDelay = -Math.random() * dur + "s";
+      f.firstChild.style.animationDuration = 3 + Math.random() * 3 + "s";   // ringatózás
+      f.firstChild.style.animationDelay = -Math.random() * 4 + "s";
       s.appendChild(f);
     }
     document.body.appendChild(s);

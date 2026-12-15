@@ -1,16 +1,20 @@
 /* Arnold kvízkönyve – letisztult, vonalrajzos stílus, mint a könyv.
    A színpár itt cserélhető (a könyvvel közös színpár még választás alatt). */
-/* Két betűtípus, ugyanaz, mint a könyvben: Sacramento (elegáns kézírás: Arnold neve és a címek)
-   és Josefin Sans (minden más). Helyben vannak, nincs külső betöltés.
-   A Sacramento minden vastagságra ugyanazt a fájlt kapja, így a böngésző nem vastagítja műfélkövérre. */
-@font-face { font-family: "Sacramento"; font-weight: 100 900; font-display: swap;
-  src: url(../fonts/sacramento-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Sacramento"; font-weight: 100 900; font-display: swap;
-  src: url(../fonts/sacramento-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Betűtípusok, ugyanazok, mint a könyvben:
+   Playfair Display dőlt (címek, mint a könyv fejezetcímei), Josefin Sans (ritkított nagybetűs feliratok, számok),
+   Nunito Sans (minden más szöveg). Helyben vannak, nincs külső betöltés. */
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 100 900; font-display: swap;
+  src: url(../fonts/playfair-display-latin-ext-400-italic.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 100 900; font-display: swap;
+  src: url(../fonts/playfair-display-latin-400-italic.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Josefin Sans"; font-weight: 100 700; font-display: swap;
   src: url(../fonts/josefin-sans-latin-ext-wght-normal.woff2) format("woff2-variations"), url(../fonts/josefin-sans-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Josefin Sans"; font-weight: 100 700; font-display: swap;
   src: url(../fonts/josefin-sans-latin-wght-normal.woff2) format("woff2-variations"), url(../fonts/josefin-sans-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Nunito Sans"; font-weight: 200 1000; font-display: swap;
+  src: url(../fonts/nunito-sans-latin-ext-wght-normal.woff2) format("woff2-variations"), url(../fonts/nunito-sans-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Nunito Sans"; font-weight: 200 1000; font-display: swap;
+  src: url(../fonts/nunito-sans-latin-wght-normal.woff2) format("woff2-variations"), url(../fonts/nunito-sans-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
   --paper: #f7f4ec;
@@ -27,8 +31,9 @@
   --bad: #b2452f;
   --bad-soft: #f7e3dd;
   --radius: 14px;
-  --hand: "Sacramento", "Snell Roundhand", cursive;
-  --sans: "Josefin Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --serif: "Playfair Display", Georgia, serif;   /* mindig dőlten */
+  --caps: "Josefin Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sans: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
@@ -39,11 +44,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* Tipográfia */
-.hand { font-family: var(--hand); font-weight: 700; }
-.kicker { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-h1.title { font-family: var(--hand); font-weight: 400; font-size: 56px; line-height: .9; margin: 0; }
-h1.title small { display: block; font-family: var(--sans); font-size: 13px; letter-spacing: .32em; font-weight: 600; margin-top: 8px; color: var(--accent); }
-h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 2px; line-height: 1; }
+.kicker { font-family: var(--caps); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+/* Hullámos díszítés a felirat két oldalán, mint a könyvben („~ NYITOTT VÉGŰ ~”) */
+.tilde { display: inline-flex; align-items: center; gap: 9px; }
+.tilde::before, .tilde::after { content: ""; width: 20px; height: 7px; flex: none; background: currentColor; opacity: .8;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M2 5 C6 1 9 1 12 4 C15 7 18 7 22 3'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M2 5 C6 1 9 1 12 4 C15 7 18 7 22 3'/%3E%3C/svg%3E") center / contain no-repeat; }
+.tilde::after { margin-left: -2px; }
+h1.title { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 44px; line-height: 1; margin: 0; }
+h1.title small { display: block; font-family: var(--caps); font-size: 13px; letter-spacing: .32em; font-weight: 600; margin-top: 8px; color: var(--accent); }
+h2 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 34px; margin: 4px 0 4px; line-height: 1.1; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
 
@@ -52,12 +62,11 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .topbar button { touch-action: manipulation; }
 .topbar button > * { pointer-events: none; }
 .topbar .spacer { flex: 1; }
-.iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-size: 18px; }
-.pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
+.iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-family: var(--caps); font-size: 19px; font-weight: 600; padding: 0; color: var(--ink); }
+.pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-family: var(--caps); font-size: 14px; font-weight: 600; line-height: 1.2; }
 .pill.score { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px 5px 9px; }
 .pill .laurel { width: 19px; height: 19px; color: var(--accent2); flex: none; }
-.pill.dl { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 11px; color: var(--ink); }
-.pill.dl svg { width: 18px; height: 18px; }
+.iconbtn svg { width: 20px; height: 20px; }
 
 /* Kezdőképernyő */
 /* Fejléc: középen a nyitó grafika, az iránytű (a kép magasságának ~24,6%-ánál) két oldalán a felirat */
@@ -65,8 +74,10 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .hero .logo { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
 .hero .logo img { display: block; height: 180px; width: auto; }
 .hero .t-name, .hero .t-sub { position: absolute; top: 24.6%; transform: translateY(-50%); white-space: nowrap; }
-.hero .t-name { right: calc(50% + 30px); font-family: var(--hand); font-weight: 400; font-size: 44px; line-height: 1; color: var(--ink); padding: 0 .12em; margin-top: -2px; }
-.hero .t-sub { left: calc(50% + 30px); font-family: var(--sans); font-size: 16px; letter-spacing: .14em; font-weight: 600; color: var(--accent); }
+/* „ARNOLD” és „KVÍZKÖNYVE”: ugyanaz a betű és méret, az iránytű két oldalán */
+.hero .t-name, .hero .t-sub { font-family: var(--caps); font-size: 16px; letter-spacing: .14em; font-weight: 600; color: var(--accent); line-height: 1; padding-top: .18em; }
+.hero .t-name { right: calc(50% + 30px); margin-right: -.14em; }
+.hero .t-sub { left: calc(50% + 30px); }
 .hero .t-sub i { font-style: normal; display: inline-block; }
 
 /* Intró: a könyv beúszik, az „Arnold” kiíródik, a KVÍZKÖNYVE betűi egyenként jönnek elő */
@@ -76,7 +87,7 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 @keyframes heroIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes write { from { clip-path: inset(-30% 100% -30% -10%); } to { clip-path: inset(-30% -10% -30% -10%); } }
 @keyframes letter { from { opacity: 0; transform: translateX(-8px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
-@media (max-width: 359px) { .hero .t-name { font-size: 36px; right: calc(50% + 27px); } .hero .t-sub { font-size: 13px; letter-spacing: .1em; left: calc(50% + 27px); } }
+@media (max-width: 359px) { .hero .t-name, .hero .t-sub { font-size: 13px; letter-spacing: .1em; } .hero .t-name { right: calc(50% + 27px); margin-right: -.1em; } .hero .t-sub { left: calc(50% + 27px); } }
 @media (prefers-reduced-motion: reduce) { .hero.intro .logo img, .hero.intro .t-name, .hero.intro .t-sub i { animation: none; } }
 .special-wrap { text-align: center; }
 .ico-logo img { display: block; height: 100px; width: auto; margin: 0 auto; }
@@ -85,11 +96,11 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .bigbtn { display: flex; align-items: center; gap: 14px; text-align: left; background: var(--card); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 16px 18px; box-shadow: 3px 3px 0 var(--ink); transition: transform .1s, box-shadow .1s; }
 .bigbtn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .bigbtn .ico { width: 44px; height: 44px; flex: none; color: var(--accent); }
-.bigbtn b { display: block; font-size: 19px; }
+.bigbtn b { display: block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 25px; line-height: 1.15; margin-bottom: 2px; }
 .bigbtn span { font-size: 14px; color: var(--muted); line-height: 1.3; display: block; }
 .bigbtn.bonus { border-color: var(--accent2); box-shadow: 3px 3px 0 var(--accent2); background: linear-gradient(135deg, var(--card), var(--accent2-soft)); }
 .bigbtn.bonus .ico { color: var(--accent2); }
-.tag { display: inline-block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #7a5617; background: var(--accent2-soft); border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: 2px; }
+.tag { display: inline-block; font-family: var(--caps); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #7a5617; background: var(--accent2-soft); border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: 2px; }
 .footer { margin-top: auto; padding-top: 26px; text-align: center; font-size: 13px; color: var(--muted); }
 .linkbtn { background: none; border: none; color: var(--accent); text-decoration: underline; padding: 4px; font-size: 14px; }
 
@@ -99,7 +110,7 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .chapter:active { transform: scale(.98); }
 .chapter:hover { border-color: var(--ink); }
 .chapter .ico { width: 56px; height: 56px; color: var(--ink); margin-bottom: 4px; }
-.chapter b { font-family: var(--hand); font-weight: 400; font-size: 34px; line-height: 1; }
+.chapter b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 23px; line-height: 1.1; }
 .chapter .meta { font-size: 13px; color: var(--muted); margin-top: auto; }
 .chapter .best { font-size: 12px; font-weight: 700; color: var(--accent); }
 
@@ -108,7 +119,7 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .sheet .ico { width: 84px; height: 84px; color: var(--ink); margin: 0 auto; }
 .sheet .ico.ico-logo { width: auto; height: auto; }
 .field { margin-top: 18px; }
-.field > label { display: block; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+.field > label { display: block; font-family: var(--caps); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
 .seg { display: flex; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
 .seg button { flex: 1; border: none; background: transparent; padding: 11px 6px; font-size: 15px; font-weight: 600; border-left: 1px solid var(--line); }
 .seg button:first-child { border-left: none; }
@@ -117,6 +128,8 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .segpick[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .segpick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); }
+select.text { width: 100%; font: inherit; color: var(--ink); padding: 12px 40px 12px 14px; border: 1.5px solid var(--ink); border-radius: 12px; -webkit-appearance: none; appearance: none;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232f5d50' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .primary { width: 100%; border: none; background: var(--accent); color: #fff; border-radius: 14px; padding: 16px; font-size: 18px; font-weight: 700; margin-top: 22px; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
 .primary:active { transform: translateY(1px); }
@@ -131,7 +144,7 @@ input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid
 .timer.low i { background: var(--bad); }
 .qmeta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .qmeta .ico { width: 26px; height: 26px; color: var(--ink); }
-.turn { text-align: center; font-family: var(--hand); font-size: 36px; color: var(--accent); margin: -4px 0 8px; }
+.turn { text-align: center; font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--accent); margin: -4px 0 8px; }
 .turn.p2 { color: var(--accent2); }
 
 .qcard { background: var(--card); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 22px 20px; box-shadow: 3px 3px 0 var(--ink); }
@@ -142,7 +155,7 @@ input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid
 
 .opts { display: grid; gap: 10px; margin-top: 16px; }
 .opt { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 14px; font-size: 17px; min-height: 56px; transition: border-color .15s, background .15s, opacity .2s; }
-.opt .l { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.opt .l { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-family: var(--caps); font-weight: 700; font-size: 14px; padding-top: 2px; }
 .opts.letters { grid-template-columns: 1fr 1fr; }
 .opts.letters .opt { justify-content: center; }
 .opts.letters .opt .l { width: 34px; height: 34px; font-size: 16px; }
@@ -157,7 +170,7 @@ input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid
 .feedback { margin-top: 14px; border-radius: 12px; padding: 14px 16px; font-size: 16px; animation: fade .2s ease; }
 .feedback.good { background: var(--good-soft); }
 .feedback.bad { background: var(--bad-soft); }
-.feedback b.verdict { display: block; font-family: var(--hand); font-weight: 400; font-size: 34px; line-height: 1; margin-bottom: 4px; }
+.feedback b.verdict { display: block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 26px; line-height: 1.1; margin-bottom: 4px; }
 .feedback .right { font-size: 17px; }
 /* Magyarázat: külön, kisebb blokk a helyes válasz alatt */
 .expl { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(47,93,80,.2); font-size: 14.5px; line-height: 1.45; color: var(--muted); }
@@ -174,7 +187,7 @@ input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid
 .backq { font-size: 16px; line-height: 1.4; font-weight: 500; color: rgba(255,255,255,.8); padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.3); width: 100%; }
 .backq em { font-weight: 400; }
 .face.back { transform: rotateY(180deg); background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
-.face .hint { margin-top: auto; padding-top: 18px; text-align: center; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.face .hint { margin-top: auto; padding-top: 18px; text-align: center; font-family: var(--caps); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .face.back .hint { color: rgba(255,255,255,.7); }
 .face.back .kicker { color: rgba(255,255,255,.75); }
 .answer { font-size: 22px; line-height: 1.4; font-weight: 600; margin-top: 6px; }
@@ -194,16 +207,16 @@ input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid
 
 /* Eredmény */
 .result { text-align: center; padding-top: 8px; }
-.score-big { font-family: var(--hand); font-size: 88px; line-height: .9; color: var(--accent); margin: 8px 0 0; }
-.rank { font-family: var(--hand); font-size: 44px; margin-top: 6px; }
-.pct { color: var(--muted); font-size: 22px; font-weight: 600; margin-top: 6px; }
+.score-big { font-family: var(--serif); font-style: italic; font-size: 72px; line-height: 1; color: var(--accent); margin: 10px 0 0; }
+.rank { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1.1; margin-top: 8px; }
+.pct { font-family: var(--caps); color: var(--muted); font-size: 20px; font-weight: 600; letter-spacing: .08em; margin-top: 6px; }
 .redo-wrap { text-align: center; margin-top: 12px; }
 .newbest { display: inline-block; margin-top: 10px; background: var(--accent2); color: #fff; border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 14px; }
 .duel-res { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 18px 0 6px; }
 .duel-res .p { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 14px 8px; }
 .duel-res .p.win { border-color: var(--accent2); box-shadow: 3px 3px 0 var(--accent2); }
-.duel-res .p b { display: block; font-family: var(--hand); font-weight: 400; font-size: 56px; line-height: 1; }
-.duel-res .vs { font-family: var(--hand); font-size: 30px; color: var(--muted); }
+.duel-res .p b { display: block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 44px; line-height: 1.1; }
+.duel-res .vs { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); }
 .review { text-align: left; margin-top: 18px; }
 .review details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 8px; }
 .review summary { cursor: pointer; font-weight: 600; }
@@ -216,14 +229,19 @@ input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid
 
 /* Hó decemberben */
 .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-.snow i { position: absolute; top: -10px; color: #c9c3b2; font-size: 12px; animation: snow linear infinite; }
-@keyframes snow { to { transform: translateY(105vh) translateX(20px); } }
+/* Hópihék: hatágú pelyhek, lassan, ringatózva és forogva hullanak */
+.snow i { position: absolute; top: -24px; animation: snowfall linear infinite; }
+.snow i svg { display: block; width: 100%; height: 100%; color: #cdc6b3; }
+.snow i b { display: block; width: 100%; height: 100%; animation: sway2 ease-in-out infinite alternate; }
+@keyframes snowfall { to { transform: translateY(110vh); } }
+@keyframes sway2 { from { transform: translateX(-14px) rotate(-40deg); } to { transform: translateX(14px) rotate(60deg); } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
 .app > * { position: relative; z-index: 1; }
 
 /* Modal */
 .modal-bg { position: fixed; inset: 0; background: rgba(29,29,27,.35); display: grid; place-items: end center; z-index: 10; animation: fade .2s; }
 .modal { background: var(--paper); width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); max-height: 85dvh; overflow: auto; }
-.modal h3 { font-family: var(--hand); font-weight: 400; font-size: 42px; margin: 0 0 8px; }
+.modal h3 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 32px; margin: 0 0 8px; }
 .modal ol, .modal ul { padding-left: 20px; }
 .modal li { margin: 6px 0; }
 
