@@ -58,14 +58,9 @@
   /* Nyitó grafika: nyitott könyv (egyik fele hullám), fölötte iránytű, alatta levélág. Átlátszó hátterű kép. */
   var LOGO_IMG = '<img src="img/nyito.webp" alt="" decoding="async">';
 
-  /* Pontjelző: kis babérág (a nyitókép levélágához illik) */
-  var LAUREL = '<svg class="laurel" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">' +
-    '<path d="M10.5 20.5C5.5 18.5 3.6 13.8 4.6 8.2"/><path d="M13.5 20.5c5-2 6.9-6.7 5.9-12.3"/></g><g fill="currentColor">' +
-    '<ellipse cx="4.3" cy="7.2" rx="1.2" ry="2.3" transform="rotate(-10 4.3 7.2)"/><ellipse cx="3.6" cy="11.6" rx="1.1" ry="2.2" transform="rotate(-50 3.6 11.6)"/>' +
-    '<ellipse cx="5.1" cy="15.6" rx="1.1" ry="2.2" transform="rotate(-62 5.1 15.6)"/><ellipse cx="7.8" cy="18.9" rx="1" ry="2.1" transform="rotate(-72 7.8 18.9)"/>' +
-    '<ellipse cx="19.7" cy="7.2" rx="1.2" ry="2.3" transform="rotate(10 19.7 7.2)"/><ellipse cx="20.4" cy="11.6" rx="1.1" ry="2.2" transform="rotate(50 20.4 11.6)"/>' +
-    '<ellipse cx="18.9" cy="15.6" rx="1.1" ry="2.2" transform="rotate(62 18.9 15.6)"/><ellipse cx="16.2" cy="18.9" rx="1" ry="2.1" transform="rotate(72 16.2 18.9)"/></g></svg>';
-  function scorePill(v) { return '<span class="pill score" title="Pontszám" aria-label="Pontszám: ' + fmt(v) + '">' + LAUREL + fmt(v) + "</span>"; }
+  /* Pontjelző: kis okkersárga csillag */
+  var STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  function scorePill(v) { return '<span class="pill score" title="Pontszám" aria-label="Pontszám: ' + fmt(v) + '">' + STAR + fmt(v) + "</span>"; }
 
   function special() {
     var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
@@ -154,7 +149,7 @@
       );
       on("#back", "click", c ? (opt.from === "home" ? home : chapters) : home);
       bindSeg(cfg, draw);
-      on("#countpick", "change", function (e) { cfg.count = +e.target.value; draw(); });
+      on("#countpick", "click", function (e) { e.stopPropagation(); countPicker(cfg, n, draw); });
       on("#go", "click", function () {
         settings.timer = cfg.timer; saveSettings();
         var list = filterType(pool, cfg.type);
@@ -168,19 +163,38 @@
   function filterType(list, t) { return t === "all" ? list.slice() : list.filter(function (q) { return q.type === t; }); }
   // Egy fejezeten belül: ha mind kell, a könyv sorrendje (könnyebbtől a nehezebbig), egyébként véletlen válogatás, a még nem látottak előnyben.
 
-  // Kérdések száma: 10 · 20 · pörgethető számválasztó (telefonon görgethető kerék), a legnagyobb szám = az összes kérdés
+  // Kérdések száma: 10 · 20 · Más (alulról feljövő lap számgombokkal; a legnagyobb szám = az összes kérdés)
+  function countNums(n) { var nums = []; for (var k = 5; k < n; k += 5) nums.push(k); nums.push(n); return nums; }
   function countSeg(cfg, n) {
-    var nums = [];
-    for (var k = 5; k < n; k += 5) nums.push(k);
-    nums.push(n);
     var custom = cfg.count !== 10 && cfg.count !== 20;
     if (custom && cfg.count > n) cfg.count = n;
     return '<div class="seg" data-name="count">' +
       [10, 20].map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (cfg.count === v) + '">' + v + "</button>"; }).join("") +
-      '<label class="segpick" aria-pressed="' + custom + '"><span>' + (custom ? cfg.count + " ▾" : "Más ▾") + "</span>" +
-      '<select id="countpick" aria-label="Kérdések száma">' + (custom ? "" : "<option disabled selected>Hány kérdés?</option>") + nums.map(function (v) {
-        return '<option value="' + v + '"' + (custom && v === cfg.count ? " selected" : "") + ">" + v + "</option>";
-      }).join("") + "</select></label></div>";
+      '<button type="button" class="more" id="countpick" aria-pressed="' + custom + '" aria-label="Más kérdésszám">' + (custom ? cfg.count + " ▾" : "Más ▾") + "</button></div>";
+  }
+  function countPicker(cfg, n, done) {
+    var nums = countNums(n), idx = 0;
+    nums.forEach(function (v, i) { if (v <= cfg.count) idx = i; });
+    if (cfg.count === 10 || cfg.count === 20) idx = Math.min(nums.length - 1, nums.indexOf(cfg.count === 20 ? 20 : 10) + 1);
+    var m = modal('<h3>Hány kérdés legyen?</h3>' +
+      '<div class="stepper"><button type="button" class="iconbtn" id="cminus" aria-label="Kevesebb">−</button>' +
+      '<div class="stepval"><b id="cval"></b><small id="call">az összes</small></div>' +
+      '<button type="button" class="iconbtn" id="cplus" aria-label="Több">+</button></div>' +
+      '<input type="range" class="crange" id="crange" min="0" max="' + (nums.length - 1) + '" step="1" aria-label="Kérdések száma">' +
+      '<div class="crange-ends"><span>' + nums[0] + "</span><span>" + n + " (mind)</span></div>");
+    var range = m.querySelector("#crange");
+    function show() {
+      range.value = idx;
+      m.querySelector("#cval").textContent = nums[idx];
+      m.querySelector("#call").style.visibility = idx === nums.length - 1 ? "visible" : "hidden";
+      m.querySelector("#cminus").disabled = idx === 0;
+      m.querySelector("#cplus").disabled = idx === nums.length - 1;
+    }
+    m.querySelector("#cminus").addEventListener("click", function () { if (idx > 0) { idx--; show(); } });
+    m.querySelector("#cplus").addEventListener("click", function () { if (idx < nums.length - 1) { idx++; show(); } });
+    range.addEventListener("input", function () { idx = +range.value; show(); });
+    m.querySelector("[data-close]").addEventListener("click", function () { cfg.count = nums[idx]; done(); });
+    show();
   }
   function seg(name, items, val) {
     return '<div class="seg" data-name="' + name + '">' + items.map(function (it) {
@@ -190,6 +204,7 @@
   function bindSeg(cfg, redraw) {
     onAll(".seg button", "click", function (e) {
       var b = e.currentTarget, name = b.parentNode.dataset.name, v = b.dataset.v;
+      if (v == null) return;   // a „Más” gomb külön lapot nyit
       cfg[name] = isNaN(+v) ? v : +v;
       redraw();
     });
@@ -259,7 +274,7 @@
       (duel ? "" : scorePill(G.score)) + "</div>" +
       (G.timer ? '<div class="timer" id="timer"><i></i></div>' : "") +
       (duel ? '<div class="turn ' + (turn ? "p2" : "") + '">' + esc(G.players[turn]) + " következik · " + fmt(G.duel[0]) + " : " + fmt(G.duel[1]) + "</div>" : "") +
-      '<div class="qmeta">' + icon(c) + '<span class="kicker">' + esc(c.title) + (q.math ? " · fejszámolás" : "") + "</span></div>";
+      '<div class="qmeta">' + art(c, "mini") + '<span class="kicker">' + esc(c.title) + (q.math ? " · fejszámolás" : "") + "</span></div>";
 
     if (q.type === "mc") {
       render(head +
