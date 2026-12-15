@@ -67,7 +67,6 @@
     if (m === 12 && day === 31) return "Boldog új évet! 🥂";
     return "";
   }
-  function isDecember() { return new Date().getMonth() === 11; }
 
   /* ---------- képernyők ---------- */
   var timerHandle = null;
@@ -547,20 +546,6 @@
     if (idx >= 0 && app.querySelectorAll(".opt")[idx] && opts.length) { app.querySelectorAll(".opt")[idx].click(); return; }
     if (e.key === " " && $("#flip") && !$("#flip").classList.contains("flipped")) { e.preventDefault(); flipOpen(); }
   });
-
-  /* ---------- hó decemberben ---------- */
-  if (isDecember()) {
-    var s = document.createElement("div"); s.className = "snow"; s.setAttribute("aria-hidden", "true");
-    for (var i = 0; i < 18; i++) {
-      var f = document.createElement("i"); f.textContent = "✻";
-      f.style.left = Math.random() * 100 + "%";
-      f.style.fontSize = 8 + Math.random() * 10 + "px";
-      f.style.animationDuration = 10 + Math.random() * 14 + "s";
-      f.style.animationDelay = -Math.random() * 20 + "s";
-      s.appendChild(f);
-    }
-    document.body.appendChild(s);
-  }
 
   /* ---------- offline (PWA) ---------- */
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
