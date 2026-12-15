@@ -40,7 +40,7 @@
   }
   function totalQ(list) { return list.reduce(function (n, c) { return n + c.questions.length; }, 0); }
 
-  /* Nyitó grafika: nyitott könyv (egyik fele hullám), fölötte iránytű. Átlátszó hátterű kép. */
+  /* Nyitó grafika: nyitott könyv (egyik fele hullám), fölötte iránytű, alatta levélág. Átlátszó hátterű kép. */
   var LOGO_IMG = '<img src="img/nyito.webp" alt="" decoding="async">';
 
   var RANKS = [
