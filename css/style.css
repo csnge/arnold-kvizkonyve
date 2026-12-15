@@ -48,13 +48,15 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .small { font-size: 14px; }
 
 /* Fejléc */
-.topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; min-height: 40px; }
+.topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; min-height: 44px; position: relative; z-index: 3; }
+.topbar button { touch-action: manipulation; }
+.topbar button > * { pointer-events: none; }
 .topbar .spacer { flex: 1; }
-.iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 18px; }
+.iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-size: 18px; }
 .pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
 .pill.score { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px 5px 9px; }
 .pill .laurel { width: 19px; height: 19px; color: var(--accent2); flex: none; }
-.pill.dl { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 11px; color: var(--ink); }
+.pill.dl { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 11px; color: var(--ink); }
 .pill.dl svg { width: 18px; height: 18px; }
 
 /* Kezdőképernyő */

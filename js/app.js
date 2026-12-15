@@ -25,6 +25,8 @@
   /* Már lejátszott kérdések: amíg van még nem látott kérdés, az app azokat adja.
      Ha egy kérdéskörből elfogytak, az a kör elölről kezdődik. */
   var seen = store.get("seen", {}) || {};
+  // Kérjük, hogy a böngésző ne törölje magától az app adatait (eredmények, lejátszott kérdések)
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) { /* régi böngésző */ }
   function markSeen(q) { seen[q.id] = 1; store.set("seen", seen); }
   function pickFresh(pool, count) {
     var fresh = shuffle(pool.filter(function (q) { return !seen[q.id]; }));
@@ -84,9 +86,9 @@
     var sp = special();
     var bonus = BONUS[0];
     render(
-      '<div class="topbar">' +
+      '<div class="topbar"><div class="spacer"></div>' +
         (isInstalled() ? "" : '<button class="pill dl" id="install">' + DL_ICON + "Letöltés</button>") +
-        '<div class="spacer"></div><button class="iconbtn" id="help" aria-label="Hogyan működik?">?</button></div>' +
+        '<button class="iconbtn" id="help" aria-label="Hogyan működik?">?</button></div>' +
       /* Fejléc: középen a grafika, az iránytű két oldalán a felirat. Az intró csak az első megnyitáskor fut. */
       '<h1 class="hero' + (introPlayed ? "" : " intro") + '" aria-label="Arnold kvízkönyve">' +
         '<span class="t-name" aria-hidden="true">Arnold</span>' +

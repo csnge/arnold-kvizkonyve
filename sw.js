@@ -1,12 +1,23 @@
 /* Offline gyorsítótár. Új kiadásnál emeld a verziót, hogy a telefonok frissüljenek. */
-const VERSION = "arnold-v26";
+const VERSION = "arnold-v27";
 const FILES = ["./", "index.html", "css/style.css", "js/app.js", "data/questions.js", "manifest.webmanifest",
   "fonts/sacramento-latin-400-normal.woff2", "fonts/sacramento-latin-ext-400-normal.woff2",
   "fonts/josefin-sans-latin-wght-normal.woff2", "fonts/josefin-sans-latin-ext-wght-normal.woff2",
   "icons/icon.svg", "img/nyito.webp", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "img/fejezet/01.webp", "img/fejezet/02.webp", "img/fejezet/03.webp", "img/fejezet/04.webp", "img/fejezet/05.webp",
   "img/fejezet/06.webp", "img/fejezet/07.webp", "img/fejezet/08.webp", "img/fejezet/09.webp", "img/fejezet/10.webp", "img/fejezet/11.webp"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
+/* Telepítéskor minden letöltődik, a kérdések ábrái is (a listájuk a questions.js-ből jön),
+   így az app net nélkül is teljesen működik. */
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)
+    .then(() => fetch("data/questions.js", { cache: "no-cache" }))
+    .then(r => r.text())
+    .then(t => {
+      const imgs = Array.from(new Set((t.match(/"img":"[^"]+"/g) || []).map(m => m.slice(7, -1))));
+      return c.addAll(imgs);
+    })));
+  self.skipWaiting();
+});
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))));
   self.clients.claim();
