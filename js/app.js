@@ -13,7 +13,6 @@
 
   var app = document.getElementById("app");
   var LETTERS = ["A", "B", "C", "D"];
-  var FACT_EVERY = 5;
 
   /* ---------- tárolás (localStorage, hibatűrően) ---------- */
   var store = {
@@ -22,6 +21,20 @@
   };
   var settings = Object.assign({ timer: 0 }, store.get("settings", {}));
   function saveSettings() { store.set("settings", settings); }
+
+  /* Már lejátszott kérdések: amíg van még nem látott kérdés, az app azokat adja.
+     Ha egy kérdéskörből elfogytak, az a kör elölről kezdődik. */
+  var seen = store.get("seen", {}) || {};
+  function markSeen(q) { seen[q.id] = 1; store.set("seen", seen); }
+  function pickFresh(pool, count) {
+    var fresh = shuffle(pool.filter(function (q) { return !seen[q.id]; }));
+    if (fresh.length >= count) return fresh.slice(0, count);
+    // elfogytak az újak: a maradék újak után a már látottak közül, és ez a kör újraindul
+    pool.forEach(function (q) { delete seen[q.id]; });
+    store.set("seen", seen);
+    var ids = {}; fresh.forEach(function (q) { ids[q.id] = 1; });
+    return fresh.concat(shuffle(pool.filter(function (q) { return !ids[q.id]; }))).slice(0, count);
+  }
 
   /* ---------- segédek ---------- */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -43,14 +56,14 @@
   /* Nyitó grafika: nyitott könyv (egyik fele hullám), fölötte iránytű, alatta levélág. Átlátszó hátterű kép. */
   var LOGO_IMG = '<img src="img/nyito.webp" alt="" decoding="async">';
 
-  var RANKS = [
-    [90, "Aranytorkú bajnok", "Ennél jobban már csak a kvízkönyv írója tudja. Talán."],
-    [75, "Géniusz", "Komoly teljesítmény, a Maradj talpon stúdiójában is megállnád a helyed."],
-    [60, "Kvízmester", "Biztos tudás, néhány alattomos kérdéssel."],
-    [40, "Kocsmakvíz-veterán", "Jó alap, a visszavágó a tiéd lehet."],
-    [0, "Bemelegítés", "Ezek a kérdések nem a könnyű fajtából valók. Újra?"]
-  ];
-  function rankFor(p) { for (var i = 0; i < RANKS.length; i++) if (p >= RANKS[i][0]) return RANKS[i]; return RANKS[RANKS.length - 1]; }
+  /* Pontjelző: kis babérág (a nyitókép levélágához illik) */
+  var LAUREL = '<svg class="laurel" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">' +
+    '<path d="M10.5 20.5C5.5 18.5 3.6 13.8 4.6 8.2"/><path d="M13.5 20.5c5-2 6.9-6.7 5.9-12.3"/></g><g fill="currentColor">' +
+    '<ellipse cx="4.3" cy="7.2" rx="1.2" ry="2.3" transform="rotate(-10 4.3 7.2)"/><ellipse cx="3.6" cy="11.6" rx="1.1" ry="2.2" transform="rotate(-50 3.6 11.6)"/>' +
+    '<ellipse cx="5.1" cy="15.6" rx="1.1" ry="2.2" transform="rotate(-62 5.1 15.6)"/><ellipse cx="7.8" cy="18.9" rx="1" ry="2.1" transform="rotate(-72 7.8 18.9)"/>' +
+    '<ellipse cx="19.7" cy="7.2" rx="1.2" ry="2.3" transform="rotate(10 19.7 7.2)"/><ellipse cx="20.4" cy="11.6" rx="1.1" ry="2.2" transform="rotate(50 20.4 11.6)"/>' +
+    '<ellipse cx="18.9" cy="15.6" rx="1.1" ry="2.2" transform="rotate(62 18.9 15.6)"/><ellipse cx="16.2" cy="18.9" rx="1" ry="2.1" transform="rotate(72 16.2 18.9)"/></g></svg>';
+  function scorePill(v) { return '<span class="pill score" title="Pontszám" aria-label="Pontszám: ' + fmt(v) + '">' + LAUREL + fmt(v) + "</span>"; }
 
   function special() {
     var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
@@ -71,7 +84,9 @@
     var sp = special();
     var bonus = BONUS[0];
     render(
-      '<div class="topbar"><div class="spacer"></div><button class="iconbtn" id="help" aria-label="Hogyan működik?">?</button></div>' +
+      '<div class="topbar">' +
+        (isInstalled() ? "" : '<button class="pill dl" id="install">' + DL_ICON + "Letöltés</button>") +
+        '<div class="spacer"></div><button class="iconbtn" id="help" aria-label="Hogyan működik?">?</button></div>' +
       /* Fejléc: középen a grafika, az iránytű két oldalán a felirat. Az intró csak az első megnyitáskor fut. */
       '<h1 class="hero' + (introPlayed ? "" : " intro") + '" aria-label="Arnold kvízkönyve">' +
         '<span class="t-name" aria-hidden="true">Arnold</span>' +
@@ -95,6 +110,7 @@
     on("#bonus", "click", function () { setup({ mode: "chapter", chapterId: bonus.id }); });
     introPlayed = true;
     on("#help", "click", helpModal);
+    on("#install", "click", installApp);
     on("#settings", "click", settingsModal);
   }
 
@@ -139,8 +155,7 @@
       on("#go", "click", function () {
         settings.timer = cfg.timer; saveSettings();
         var list = filterType(pool, cfg.type);
-        list = c ? orderForChapter(list, cfg.count) : shuffle(list);
-        list = list.slice(0, Math.min(cfg.count, list.length));
+        list = c && cfg.count >= list.length ? list : pickFresh(list, cfg.count);
         startGame({ mode: c ? "chapter" : "mixed", chapterId: c && c.id, list: list, timer: cfg.timer,
           bestKey: c ? c.id : "mixed", label: c ? c.title : "Vegyes játék" });
       });
@@ -148,8 +163,7 @@
     draw();
   }
   function filterType(list, t) { return t === "all" ? list.slice() : list.filter(function (q) { return q.type === t; }); }
-  // Egy fejezeten belül: ha mind kell, a könyv sorrendje (könnyebbtől a nehezebbig), egyébként véletlen válogatás.
-  function orderForChapter(list, count) { return count && count < list.length ? shuffle(list) : list.slice(); }
+  // Egy fejezeten belül: ha mind kell, a könyv sorrendje (könnyebbtől a nehezebbig), egyébként véletlen válogatás, a még nem látottak előnyben.
 
   // Kérdések száma: 10 · 20 · pörgethető számválasztó (telefonon görgethető kerék), a legnagyobb szám = az összes kérdés
   function countSeg(cfg, n) {
@@ -186,7 +200,7 @@
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
         '<div class="sheet">' + icon(byId["05"]) +
           '<div style="text-align:center"><div class="kicker">Két játékos · egy telefon</div><h2>Párbaj</h2>' +
-          '<p class="muted small" style="margin:6px 0 0">Felváltva jöttök. A nyitott kérdéseknél a másik játékos dönti el, jó-e a válasz.</p></div>' +
+          '<p class="muted small" style="margin:6px 0 0">Felváltva jöttök. A nyitott kérdéseknél a válaszodat a másik játékos fogadja el.</p></div>' +
           '<div class="field"><label>Játékosok</label><div class="row2">' +
             '<input class="text" id="p1" maxlength="16" placeholder="1. játékos" value="' + esc(cfg.p1) + '">' +
             '<input class="text" id="p2" maxlength="16" placeholder="2. játékos" value="' + esc(cfg.p2) + '"></div></div>' +
@@ -209,7 +223,7 @@
         cfg.p1 = cfg.p1 || "1. játékos"; cfg.p2 = cfg.p2 || "2. játékos";
         store.set("duel", cfg);
         var pool = cfg.source === "mixed" ? [].concat.apply([], MAIN.map(function (x) { return x.questions; })) : byId[cfg.source].questions;
-        var list = shuffle(pool).slice(0, cfg.per * 2);
+        var list = pickFresh(pool, cfg.per * 2);
         startGame({ mode: "duel", list: list, timer: cfg.timer, players: [cfg.p1, cfg.p2], label: "Párbaj" });
       });
     }
@@ -221,7 +235,7 @@
 
   function startGame(o) {
     if (!o.list.length) { alert("Ehhez a beállításhoz nincs kérdés."); return; }
-    G = Object.assign({ i: 0, score: 0, answers: [], duel: [0, 0], factsShown: {}, sinceFact: 0 }, o);
+    G = Object.assign({ i: 0, score: 0, answers: [], duel: [0, 0] }, o);
     G.list = G.list.map(function (q) {
       var p = { q: q, order: [0, 1, 2, 3] };
       if (q.type === "mc" && q.shuffle) p.order = shuffle(p.order);
@@ -237,7 +251,7 @@
       '<div class="topbar"><button class="iconbtn" id="quit" aria-label="Kilépés">✕</button>' +
       '<div class="progress"><i style="width:' + (G.i / G.list.length * 100) + '%"></i></div>' +
       '<span class="pill">' + (G.i + 1) + "/" + G.list.length + "</span>" +
-      (duel ? "" : '<span class="pill" title="Pontszám">★ ' + fmt(G.score) + "</span>") + "</div>" +
+      (duel ? "" : scorePill(G.score)) + "</div>" +
       (G.timer ? '<div class="timer" id="timer"><i></i></div>' : "") +
       (duel ? '<div class="turn ' + (turn ? "p2" : "") + '">' + esc(G.players[turn]) + " következik · " + fmt(G.duel[0]) + " : " + fmt(G.duel[1]) + "</div>" : "") +
       '<div class="qmeta">' + icon(c) + '<span class="kicker">' + esc(c.title) + (q.math ? " · fejszámolás" : "") + "</span></div>";
@@ -253,11 +267,12 @@
     } else {
       render(head +
         '<div class="flip" id="flip" role="button" tabindex="0" aria-label="Kártya megfordítása"><div class="flip-inner">' +
-          '<div class="qcard face front"><div class="qtext">' + q.q + "</div>" + (q.img ? '<img class="qimg" src="' + q.img + '" alt="">' : "") +
-            (q.asker ? '<div class="asker">💬 Kérdező: ' + q.asker + "</div>" : "") +
+          '<div class="qcard face front"><div class="fbody"><div class="qtext">' + q.q + "</div>" + (q.img ? '<img class="qimg" src="' + q.img + '" alt="">' : "") +
+            (q.asker ? '<div class="asker">💬 Kérdező: ' + q.asker + "</div>" : "") + "</div>" +
             '<div class="hint">Gondold végig · koppints a megoldásért</div></div>' +
-          '<div class="qcard face back"><div class="kicker">Megoldás</div><div class="answer">' + q.a + "</div>" +
-            (q.expl ? '<div class="expl">' + cap(q.expl) + "</div>" : "") +
+          '<div class="qcard face back"><div class="fbody"><div class="backq">' + q.q + "</div>" +
+            '<div class="kicker">Megoldás</div><div class="answer">' + q.a + "</div>" +
+            (q.expl ? '<div class="expl">' + cap(q.expl) + "</div>" : "") + "</div>" +
             '<div class="hint" id="backhint">Na, hogy ment?</div></div>' +
         "</div></div>" +
         '<div id="after"></div>');
@@ -299,6 +314,7 @@
       '<div class="feedback ' + (ok ? "good" : "bad") + '"><b class="verdict">' + verdict + "</b>" +
       (ok ? "" : '<div class="right">A helyes válasz: <strong>' + correctText + "</strong></div>") +
       (q.expl ? '<div class="expl">' + cap(q.expl) + "</div>" : "") + "</div>" +
+      factBox(q) +
       '<button class="primary next" id="next">' + nextLabel() + "</button>";
     on("#next", "click", advance);
     $("#next").focus({ preventScroll: true });
@@ -313,7 +329,7 @@
     f.classList.add("flipped");
     if (timeout === true) $("#backhint").textContent = "Lejárt az idő! Na, hogy ment?";
     var duel = G.mode === "duel";
-    $("#after").innerHTML =
+    $("#after").innerHTML = factBox(item.q) +
       (duel ? '<div class="thinknote">' + esc(G.players[1 - (G.i % 2)]) + " dönt:</div>" : "") +
       '<div class="selfrate">' +
         '<button class="y" data-p="1">✓ Tudtam</button>' +
@@ -332,6 +348,7 @@
   function record(p) {
     var item = G.list[G.i];
     item.pts = p;
+    markSeen(item.q);
     if (G.mode === "duel") G.duel[G.i % 2] += p; else G.score += p;
     G.answers.push(item);
   }
@@ -341,35 +358,13 @@
 
   function advance() {
     G.i++;
-    G.sinceFact++;
     if (G.i >= G.list.length) return result();
-    if (G.mode !== "duel" && G.sinceFact >= FACT_EVERY) {
-      var f = nextFact(G.list[G.i - 1].q.ch);
-      if (f) { G.sinceFact = 0; return factScreen(f, question); }
-    }
     question();
   }
 
-  function nextFact(chId) {
-    var c = byId[chId];
-    var cands = [];
-    [c].concat(shuffle(G.mode === "mixed" ? MAIN : [c])).forEach(function (cc) {
-      (cc.facts || []).forEach(function (f, idx) { var k = cc.id + ":" + idx; if (!G.factsShown[k]) cands.push([k, f, cc]); });
-    });
-    if (!cands.length) return null;
-    var first = cands.filter(function (x) { return x[2].id === chId; });
-    var chosen = pick(first.length ? first : cands);
-    G.factsShown[chosen[0]] = 1;
-    return { text: chosen[1], ch: chosen[2] };
-  }
-
-  function factScreen(f, cont) {
-    render(
-      '<div class="topbar"><div class="spacer"></div><span class="pill">★ ' + fmt(G.score) + "</span></div>" +
-      '<div class="fact"><div class="qmeta" style="margin:0">' + icon(f.ch) + '<span class="kicker">💡 Tudtad? · ' + esc(f.ch.title) + "</span></div><p>" + f.text + "</p></div>" +
-      '<button class="primary" id="cont">' + (cont === question ? "Tovább a kérdésekhez" : "Tovább") + "</button>"
-    );
-    on("#cont", "click", cont);
+  /* „Tudtad?” érdekesség: a hozzá illő kérdés megoldása alatt, külön kis blokkban */
+  function factBox(q) {
+    return q.fact ? '<div class="tudtad"><div class="kicker">💡 Tudtad?</div><p>' + q.fact + "</p></div>" : "";
   }
 
   function result() {
@@ -395,7 +390,7 @@
       return;
     }
 
-    var p = pct(G.score, n), r = rankFor(p);
+    var p = pct(G.score, n);
     var newBest = false;
     if (G.bestKey && n >= 10) {
       var prev = store.get("best:" + G.bestKey, null);
@@ -404,17 +399,16 @@
     render(
       '<div class="result"><div class="kicker">' + esc(G.label) + "</div>" +
         '<div class="score-big">' + fmt(G.score) + '<span style="font-size:40px;color:var(--muted)">/' + n + "</span></div>" +
-        '<div class="muted">' + p + "%</div>" +
-        '<div class="rank">' + r[1] + '</div><p class="rankline">' + r[2] + "</p>" +
-        (newBest ? '<span class="newbest">Új csúcs!</span>' : "") +
+        '<div class="pct">' + p + "%</div>" +
+        (newBest ? '<span class="newbest">Új rekord!</span>' : "") +
       "</div>" +
-      (wrong.length ? '<button class="primary" id="redo">Hibáim újrajátszása (' + wrong.length + ")</button>" : "") +
-      '<button class="' + (wrong.length ? "secondary" : "primary") + '" id="again">Új játék</button>' +
-      '<button class="secondary" id="home">Főmenü</button>' + review
+      '<button class="primary" id="again">Új játék</button>' +
+      '<button class="secondary" id="home">Főmenü</button>' +
+      (wrong.length ? '<div class="redo-wrap"><button class="linkbtn" id="redo">Hibáim újrajátszása (' + wrong.length + ")</button></div>" : "") + review
     );
     if (p >= 80) confetti();
     on("#redo", "click", function () {
-      startGame({ mode: G.mode, chapterId: G.chapterId, list: wrong.map(function (x) { return x.q; }), timer: G.timer, bestKey: null, label: "Hibáim újrajátszása" });
+      startGame({ mode: G.mode, chapterId: G.chapterId, list: wrong.map(function (x) { return x.q; }), timer: G.timer, bestKey: null, label: G.label });
     });
     on("#again", "click", function () { G.chapterId ? setup({ mode: "chapter", chapterId: G.chapterId }) : setup({ mode: "mixed" }); });
     on("#home", "click", home);
@@ -452,15 +446,42 @@
   }
   function settingsModal() {
     var m = modal("<h3>Beállítások</h3>" +
-      '<p class="muted small">Az eredmények csak ezen a telefonon tárolódnak.</p>' +
-      '<button class="secondary" id="reset">Legjobb eredmények törlése</button>' +
+      '<p class="muted small">Az app ezen a telefonon megjegyzi a témakörök legjobb eredményét és azt, hogy mely kérdések voltak már. ' +
+      "Amíg van még új kérdés, a régieket nem kapod újra. Ha egy témakör mind elfogyott, elölről kezdődik.</p>" +
+      '<button class="secondary" id="reset">Előzmények törlése</button>' +
       '<p class="muted small" style="margin-top:16px">Kérdések frissítve: ' + esc(DATA.generated || "?") + "</p>");
     m.querySelector("#reset").addEventListener("click", function () {
-      if (!confirm("Biztosan törlöd a legjobb eredményeket?")) return;
+      if (!confirm("Biztosan törlöd a legjobb eredményeket és a lejátszott kérdések listáját? Utána minden kérdés újként jön.")) return;
       CH.forEach(function (c) { store.set("best:" + c.id, null); });
       store.set("best:mixed", null);
+      seen = {}; store.set("seen", seen);
       m.remove(); home();
     });
+  }
+
+  /* ---------- App letöltése (telepítés a kezdőképernyőre) ---------- */
+  var DL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var deferredPrompt = null;
+  function isInstalled() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; });
+  window.addEventListener("appinstalled", function () { deferredPrompt = null; var b = document.getElementById("install"); if (b) b.remove(); });
+  function installApp() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(function () { deferredPrompt = null; });
+      return;
+    }
+    var ua = navigator.userAgent, steps;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|Chrome|Chromium|Android/.test(ua);
+    if (ios && safari) steps = ["Koppints lent a <b>Megosztás</b> gombra (négyzet felfelé mutató nyíllal).", "Görgess le, és válaszd a <b>Főképernyőhöz adás</b> lehetőséget.", "Koppints a <b>Hozzáadás</b> gombra."];
+    else if (ios) steps = ["Nyisd meg ezt az oldalt <b>Safariban</b> (iPhone-on csak onnan lehet appként hozzáadni).", "Ott: <b>Megosztás</b> → <b>Főképernyőhöz adás</b> → <b>Hozzáadás</b>."];
+    else if (/Android/.test(ua)) steps = ["Koppints a böngésző jobb felső sarkában a <b>⋮</b> menüre.", "Válaszd az <b>Alkalmazás telepítése</b> vagy a <b>Hozzáadás a kezdőképernyőhöz</b> lehetőséget."];
+    else if (/Firefox/.test(ua)) steps = ["A Firefox nem tud appot telepíteni. Nyisd meg az oldalt Chrome-ban, Edge-ben vagy Safariban."];
+    else if (safari) steps = ["A Safari menüjében válaszd a <b>Fájl</b> → <b>Hozzáadás a Dockhoz…</b> lehetőséget."];
+    else steps = ["Kattints a címsor jobb szélén a <b>telepítés</b> ikonra, vagy a <b>⋮</b> menüben a <b>Telepítés</b> pontra."];
+    modal("<h3>App letöltése</h3><p class=\"muted small\">Így a kvízkönyv appként kerül a telefonod kezdőképernyőjére, és net nélkül is működik.</p><ol>" +
+      steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>");
   }
 
   /* ---------- billentyűzet (laptopon) ---------- */

@@ -52,15 +52,19 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 .topbar .spacer { flex: 1; }
 .iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 18px; }
 .pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
+.pill.score { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px 5px 9px; }
+.pill .laurel { width: 19px; height: 19px; color: var(--accent2); flex: none; }
+.pill.dl { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 11px; color: var(--ink); }
+.pill.dl svg { width: 18px; height: 18px; }
 
 /* Kezdőképernyő */
-/* Fejléc: középen a nyitó grafika, az iránytű (a kép magasságának ~32%-ánál) két oldalán a felirat */
-.hero { position: relative; height: 134px; margin: -35px 0 10px; font: inherit; }
+/* Fejléc: középen a nyitó grafika, az iránytű (a kép magasságának ~24,6%-ánál) két oldalán a felirat */
+.hero { position: relative; height: 180px; margin: -26px 0 6px; font: inherit; pointer-events: none; }
 .hero .logo { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
-.hero .logo img { display: block; height: 134px; width: auto; }
-.hero .t-name, .hero .t-sub { position: absolute; top: 39.8%; transform: translateY(-50%); white-space: nowrap; }
-.hero .t-name { right: calc(50% + 32px); font-family: var(--hand); font-weight: 400; font-size: 44px; line-height: 1; color: var(--ink); padding: 0 .12em; margin-top: -2px; }
-.hero .t-sub { left: calc(50% + 32px); font-family: var(--sans); font-size: 16px; letter-spacing: .14em; font-weight: 600; color: var(--accent); }
+.hero .logo img { display: block; height: 180px; width: auto; }
+.hero .t-name, .hero .t-sub { position: absolute; top: 24.6%; transform: translateY(-50%); white-space: nowrap; }
+.hero .t-name { right: calc(50% + 30px); font-family: var(--hand); font-weight: 400; font-size: 44px; line-height: 1; color: var(--ink); padding: 0 .12em; margin-top: -2px; }
+.hero .t-sub { left: calc(50% + 30px); font-family: var(--sans); font-size: 16px; letter-spacing: .14em; font-weight: 600; color: var(--accent); }
 .hero .t-sub i { font-style: normal; display: inline-block; }
 
 /* Intró: a könyv beúszik, az „Arnold” kiíródik, a KVÍZKÖNYVE betűi egyenként jönnek elő */
@@ -70,7 +74,7 @@ h2 { font-family: var(--hand); font-weight: 400; font-size: 46px; margin: 4px 0 
 @keyframes heroIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes write { from { clip-path: inset(-30% 100% -30% -10%); } to { clip-path: inset(-30% -10% -30% -10%); } }
 @keyframes letter { from { opacity: 0; transform: translateX(-8px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
-@media (max-width: 359px) { .hero .t-name { font-size: 36px; right: calc(50% + 28px); } .hero .t-sub { font-size: 13px; letter-spacing: .1em; left: calc(50% + 28px); } }
+@media (max-width: 359px) { .hero .t-name { font-size: 36px; right: calc(50% + 27px); } .hero .t-sub { font-size: 13px; letter-spacing: .1em; left: calc(50% + 27px); } }
 @media (prefers-reduced-motion: reduce) { .hero.intro .logo img, .hero.intro .t-name, .hero.intro .t-sub i { animation: none; } }
 .special-wrap { text-align: center; }
 .ico-logo img { display: block; height: 100px; width: auto; margin: 0 auto; }
@@ -161,12 +165,18 @@ input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid
 .flip { perspective: 1400px; cursor: pointer; }
 .flip-inner { position: relative; transition: transform .6s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; display: grid; }
 .flip.flipped .flip-inner { transform: rotateY(180deg); }
-.face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; min-height: 260px; display: flex; flex-direction: column; }
+.face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; min-height: 280px; display: flex; flex-direction: column; text-align: center; }
+/* A kártya tartalma függőlegesen és vízszintesen középen, a felirat alul */
+.face .fbody { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.face .qimg { margin-left: auto; margin-right: auto; }
+.backq { font-size: 16px; line-height: 1.4; font-weight: 500; color: rgba(255,255,255,.8); padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.3); width: 100%; }
+.backq em { font-weight: 400; }
 .face.back { transform: rotateY(180deg); background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
 .face .hint { margin-top: auto; padding-top: 18px; text-align: center; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .face.back .hint { color: rgba(255,255,255,.7); }
 .face.back .kicker { color: rgba(255,255,255,.75); }
-.answer { font-size: 21px; line-height: 1.4; font-weight: 600; margin-top: 8px; }
+.answer { font-size: 22px; line-height: 1.4; font-weight: 600; margin-top: 6px; }
+.face.back .expl { width: 100%; }
 .selfrate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px; animation: fade .2s ease; }
 .selfrate button { border: 1.5px solid var(--ink); background: var(--card); border-radius: 12px; padding: 13px 4px; font-weight: 700; font-size: 15px; }
 .selfrate .y { background: var(--good-soft); border-color: var(--good); }
@@ -175,16 +185,17 @@ input.text { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid
 
 .next { margin-top: 16px; }
 
-/* Tudtad? */
-.fact { background: var(--accent2-soft); border-radius: var(--radius); padding: 22px 20px; border: 1px solid #e6d3ad; }
-.fact .kicker { color: #7a5617; }
-.fact p { font-size: 18px; line-height: 1.45; margin: 10px 0 0; }
+/* Tudtad? – a megoldás alatt, külön kis blokkban */
+.tudtad { margin-top: 12px; background: var(--accent2-soft); border-radius: 12px; padding: 12px 16px 14px; border: 1px solid #e6d3ad; animation: fade .3s ease; }
+.tudtad .kicker { color: #7a5617; font-size: 11px; }
+.tudtad p { font-size: 15px; line-height: 1.45; margin: 6px 0 0; }
 
 /* Eredmény */
 .result { text-align: center; padding-top: 8px; }
 .score-big { font-family: var(--hand); font-size: 88px; line-height: .9; color: var(--accent); margin: 8px 0 0; }
 .rank { font-family: var(--hand); font-size: 44px; margin-top: 6px; }
-.rankline { color: var(--muted); font-size: 15px; margin: 4px 20px 0; }
+.pct { color: var(--muted); font-size: 22px; font-weight: 600; margin-top: 6px; }
+.redo-wrap { text-align: center; margin-top: 12px; }
 .newbest { display: inline-block; margin-top: 10px; background: var(--accent2); color: #fff; border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 14px; }
 .duel-res { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 18px 0 6px; }
 .duel-res .p { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 14px 8px; }
