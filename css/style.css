@@ -130,6 +130,7 @@ h2 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size:
 .stepper .iconbtn { width: 52px; height: 52px; font-size: 26px; font-family: var(--caps); }
 .stepper .iconbtn:disabled { opacity: .35; }
 .stepval { min-width: 96px; text-align: center; }
+.stepval b.long { font-size: 36px; }
 .stepval b { display: block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 52px; line-height: 1.05; color: var(--accent); }
 .stepval small { font-family: var(--caps); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .crange { width: 100%; accent-color: var(--accent); margin: 8px 0 2px; height: 28px; }

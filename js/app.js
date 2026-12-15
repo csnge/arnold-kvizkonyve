@@ -143,13 +143,14 @@
           "</div>" +
           '<div class="field"><label>Kérdések száma</label>' + countSeg(cfg, n) + "</div>" +
           '<div class="field"><label>Kérdéstípus</label>' + seg("type", [["all", "Vegyesen"], ["mc", "Válaszos"], ["open", "Nyitott"]], cfg.type) + "</div>" +
-          '<div class="field"><label>Időzítő</label>' + seg("timer", [[0, "Nincs"], [30, "30 mp"], [60, "60 mp"]], cfg.timer) + "</div>" +
+          '<div class="field"><label>Időzítő</label>' + timerSeg(cfg) + "</div>" +
           '<button class="primary" id="go">Indulhat!</button>' +
         "</div>"
       );
       on("#back", "click", c ? (opt.from === "home" ? home : chapters) : home);
       bindSeg(cfg, draw);
       on("#countpick", "click", function (e) { e.stopPropagation(); countPicker(cfg, n, draw); });
+      on("#timerpick", "click", function (e) { e.stopPropagation(); timerPicker(cfg, draw); });
       on("#go", "click", function () {
         settings.timer = cfg.timer; saveSettings();
         var list = filterType(pool, cfg.type);
@@ -175,25 +176,51 @@
   function countPicker(cfg, n, done) {
     var nums = countNums(n), idx = 0;
     nums.forEach(function (v, i) { if (v <= cfg.count) idx = i; });
-    if (cfg.count === 10 || cfg.count === 20) idx = Math.min(nums.length - 1, nums.indexOf(cfg.count === 20 ? 20 : 10) + 1);
-    var m = modal('<h3>Hány kérdés legyen?</h3>' +
+    if (cfg.count === 10 || cfg.count === 20) idx = Math.min(nums.length - 1, nums.indexOf(cfg.count) + 1);
+    picker({ title: "Hány kérdés legyen?", nums: nums, idx: idx, label: function (v) { return v; },
+      note: "az összes", ends: [nums[0], n + " (mind)"], aria: "Kérdések száma",
+      pick: function (v) { cfg.count = v; done(); } });
+  }
+
+  // Időzítő: Nincs · 20 mp · Más (10 mp-től 5 másodpercenként 2 percig)
+  var TIMER_NUMS = (function () { var a = []; for (var t = 10; t <= 120; t += 5) a.push(t); return a; })();
+  function secLabel(t) { return t < 60 ? t + " mp" : Math.floor(t / 60) + " perc" + (t % 60 ? " " + (t % 60) + " mp" : ""); }
+  function timerSeg(cfg) {
+    var custom = cfg.timer !== 0 && cfg.timer !== 20;
+    return '<div class="seg" data-name="timer">' +
+      '<button type="button" data-v="0" aria-pressed="' + (cfg.timer === 0) + '">Nincs</button>' +
+      '<button type="button" data-v="20" aria-pressed="' + (cfg.timer === 20) + '">20 mp</button>' +
+      '<button type="button" class="more" id="timerpick" aria-pressed="' + custom + '" aria-label="Más időzítő">' + (custom ? cfg.timer + " mp ▾" : "Más ▾") + "</button></div>";
+  }
+  function timerPicker(cfg, done) {
+    var idx = TIMER_NUMS.indexOf(cfg.timer);
+    if (idx < 0) idx = TIMER_NUMS.indexOf(30);
+    picker({ title: "Mennyi idő legyen?", nums: TIMER_NUMS, idx: idx, label: secLabel, note: "kérdésenként",
+      ends: ["10 mp", "2 perc"], aria: "Időzítő", pick: function (v) { cfg.timer = v; done(); } });
+  }
+
+  /* Alulról feljövő lap − / + gombokkal és csúszkával; a „Rendben” hagyja jóvá */
+  function picker(o) {
+    var nums = o.nums, idx = o.idx;
+    var m = modal("<h3>" + o.title + "</h3>" +
       '<div class="stepper"><button type="button" class="iconbtn" id="cminus" aria-label="Kevesebb">−</button>' +
-      '<div class="stepval"><b id="cval"></b><small id="call">az összes</small></div>' +
+      '<div class="stepval"><b id="cval"></b><small id="call">' + o.note + "</small></div>" +
       '<button type="button" class="iconbtn" id="cplus" aria-label="Több">+</button></div>' +
-      '<input type="range" class="crange" id="crange" min="0" max="' + (nums.length - 1) + '" step="1" aria-label="Kérdések száma">' +
-      '<div class="crange-ends"><span>' + nums[0] + "</span><span>" + n + " (mind)</span></div>");
+      '<input type="range" class="crange" id="crange" min="0" max="' + (nums.length - 1) + '" step="1" aria-label="' + o.aria + '">' +
+      '<div class="crange-ends"><span>' + o.ends[0] + "</span><span>" + o.ends[1] + "</span></div>");
     var range = m.querySelector("#crange");
     function show() {
       range.value = idx;
-      m.querySelector("#cval").textContent = nums[idx];
-      m.querySelector("#call").style.visibility = idx === nums.length - 1 ? "visible" : "hidden";
+      m.querySelector("#cval").textContent = o.label(nums[idx]);
+      m.querySelector("#cval").classList.toggle("long", String(o.label(nums[idx])).length > 6);
+      if (o.note === "az összes") m.querySelector("#call").style.visibility = idx === nums.length - 1 ? "visible" : "hidden";
       m.querySelector("#cminus").disabled = idx === 0;
       m.querySelector("#cplus").disabled = idx === nums.length - 1;
     }
     m.querySelector("#cminus").addEventListener("click", function () { if (idx > 0) { idx--; show(); } });
     m.querySelector("#cplus").addEventListener("click", function () { if (idx < nums.length - 1) { idx++; show(); } });
     range.addEventListener("input", function () { idx = +range.value; show(); });
-    m.querySelector("[data-close]").addEventListener("click", function () { cfg.count = nums[idx]; done(); });
+    m.querySelector("[data-close]").addEventListener("click", function () { o.pick(nums[idx]); });
     show();
   }
   function seg(name, items, val) {
@@ -214,7 +241,7 @@
   function duelSetup() {
     // A játékosneveket nem jegyezzük meg (csak az első mező van előre kitöltve), a többi beállítást igen.
     var saved = store.get("duel", {}) || {};
-    var cfg = { p1: "Arnold", p2: "", source: saved.source || "mixed", per: saved.per || 5, timer: saved.timer != null ? saved.timer : 30 };
+    var cfg = { p1: "Arnold", p2: "", source: saved.source || "mixed", per: saved.per || 5, timer: saved.timer != null ? saved.timer : 20 };
     function draw() {
       render(
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
@@ -229,7 +256,7 @@
             CH.map(function (c) { return '<option value="' + c.id + '"' + (cfg.source === c.id ? " selected" : "") + ">" + esc(c.title) + (c.bonus ? " (bónusz)" : "") + "</option>"; }).join("") +
           "</select></div>" +
           '<div class="field"><label>Kérdés fejenként</label>' + seg("per", [[5, "5"], [10, "10"], [15, "15"]], cfg.per) + "</div>" +
-          '<div class="field"><label>Időzítő</label>' + seg("timer", [[0, "Nincs"], [30, "30 mp"], [60, "60 mp"]], cfg.timer) + "</div>" +
+          '<div class="field"><label>Időzítő</label>' + timerSeg(cfg) + "</div>" +
           '<button class="primary" id="go">Kezdődjön a párbaj!</button>' +
         "</div>"
       );
@@ -237,6 +264,7 @@
       function grab() { cfg.p1 = $("#p1").value.trim(); cfg.p2 = $("#p2").value.trim(); cfg.source = $("#source").value; }
       onAll(".seg button", "click", grab);
       bindSeg(cfg, draw);
+      on("#timerpick", "click", function (e) { e.stopPropagation(); timerPicker(cfg, draw); });
       on("#back", "click", home);
       on("#go", "click", function () {
         grab();
