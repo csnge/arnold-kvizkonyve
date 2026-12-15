@@ -152,7 +152,8 @@ select.text { width: 100%; font: inherit; color: var(--ink); padding: 12px 40px 
 .timer.low i { background: var(--bad); }
 .qmeta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .qmeta .ico { width: 26px; height: 26px; color: var(--ink); }
-.qmeta .art.mini { width: 34px; height: 34px; flex: none; }
+/* a kép fehér háttere a papír színébe olvad (a multiply keverésnek kell egy alap, amin dolgozik) */
+.qmeta .art.mini { width: 34px; height: 34px; flex: none; background: var(--paper); isolation: isolate; }
 .qmeta .art.mini img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .turn { text-align: center; font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--accent); margin: -4px 0 8px; }
 .turn.p2 { color: var(--accent2); }
