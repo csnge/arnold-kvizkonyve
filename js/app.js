@@ -101,7 +101,7 @@
     function btn(id, c, t, s) { return '<button class="bigbtn" id="' + id + '">' + art(c) + "<div><b>" + t + "</b><span>" + s + "</span></div></button>"; }
     on("#chapters", "click", chapters);
     on("#mixed", "click", function () { setup({ mode: "mixed" }); });
-    on("#duel", "click", duelSetup);
+    on("#duel", "click", function () { duelSetup(); });
     on("#bonus", "click", function () { setup({ mode: "chapter", chapterId: bonus.id }); });
     introPlayed = true;
     on("#help", "click", helpModal);
@@ -129,8 +129,9 @@
   function setup(opt) {
     var c = opt.chapterId ? byId[opt.chapterId] : null;
     var pool = c ? c.questions : [].concat.apply([], MAIN.map(function (x) { return x.questions; }));
-    // Belépéskor mindig az első lehetőség van kiválasztva (10 kérdés · Vegyesen · Nincs időzítő)
-    var cfg = { count: 10, type: "all", timer: 0 };
+    // Belépéskor mindig az első lehetőség van kiválasztva (10 kérdés · Vegyesen · Nincs időzítő).
+    // Az eredmény utáni „Új játék” viszont az előző menet beállításaival nyílik (opt.cfg).
+    var cfg = Object.assign({ count: 10, type: "all", timer: 0 }, opt.cfg || {});
     function draw() {
       var n = filterType(pool, cfg.type).length;
       render(
@@ -154,7 +155,7 @@
         var list = filterType(pool, cfg.type);
         list = c && cfg.count >= list.length ? list : pickFresh(list, cfg.count);
         startGame({ mode: c ? "chapter" : "mixed", chapterId: c && c.id, list: list, timer: cfg.timer,
-          bestKey: c ? c.id : "mixed", label: c ? c.title : "Vegyes játék" });
+          bestKey: c ? c.id : "mixed", label: c ? c.title : "Vegyes játék", cfg: Object.assign({}, cfg) });
       });
     }
     draw();
@@ -236,9 +237,10 @@
   }
 
   /* Párbaj beállítása */
-  function duelSetup() {
+  function duelSetup(prev) {
     // Belépéskor mindig az első lehetőség van kiválasztva; a játékosneveket sem jegyezzük meg (az első mezőben Arnold).
-    var cfg = { p1: "Arnold", p2: "", source: "mixed", per: 5, timer: 0 };
+    // A „Visszavágó” az előző párbaj beállításaival és neveivel nyílik (prev).
+    var cfg = Object.assign({ p1: "Arnold", p2: "", source: "mixed", per: 5, timer: 0 }, prev && prev.p1 != null ? prev : {});
     function draw() {
       render(
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
@@ -265,10 +267,11 @@
       on("#back", "click", home);
       on("#go", "click", function () {
         grab();
+        var remember = Object.assign({}, cfg);
         cfg.p1 = cfg.p1 || "1. játékos"; cfg.p2 = cfg.p2 || "2. játékos";
         var pool = cfg.source === "mixed" ? [].concat.apply([], MAIN.map(function (x) { return x.questions; })) : byId[cfg.source].questions;
         var list = pickFresh(pool, cfg.per * 2);
-        startGame({ mode: "duel", list: list, timer: cfg.timer, players: [cfg.p1, cfg.p2], label: "Párbaj" });
+        startGame({ mode: "duel", list: list, timer: cfg.timer, players: [cfg.p1, cfg.p2], label: "Párbaj", cfg: remember });
       });
     }
     draw();
@@ -429,7 +432,8 @@
         '<button class="primary" id="again">Visszavágó</button><button class="secondary" id="home">Főmenü</button>' + review
       );
       if (a !== b) confetti();
-      on("#again", "click", duelSetup);
+      var dcfg = G.cfg;
+      on("#again", "click", function () { duelSetup(dcfg); });
       on("#home", "click", home);
       return;
     }
@@ -452,9 +456,10 @@
     );
     if (p >= 80) confetti();
     on("#redo", "click", function () {
-      startGame({ mode: G.mode, chapterId: G.chapterId, list: wrong.map(function (x) { return x.q; }), timer: G.timer, bestKey: null, label: G.label });
+      startGame({ mode: G.mode, chapterId: G.chapterId, list: wrong.map(function (x) { return x.q; }), timer: G.timer, bestKey: null, label: G.label, cfg: G.cfg });
     });
-    on("#again", "click", function () { G.chapterId ? setup({ mode: "chapter", chapterId: G.chapterId }) : setup({ mode: "mixed" }); });
+    var last = G.cfg;
+    on("#again", "click", function () { G.chapterId ? setup({ mode: "chapter", chapterId: G.chapterId, cfg: last }) : setup({ mode: "mixed", cfg: last }); });
     on("#home", "click", home);
   }
 
