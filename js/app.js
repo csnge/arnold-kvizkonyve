@@ -499,24 +499,15 @@
     if (e.key === " " && $("#flip") && !$("#flip").classList.contains("flipped")) { e.preventDefault(); flipOpen(); }
   });
 
-  /* ---------- hó decemberben: hatágú pelyhek, lassan, ringatózva ---------- */
+  /* ---------- hó decemberben ---------- */
   if (isDecember()) {
-    var FLAKE = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">' +
-      [0, 60, 120].map(function (r) {
-        return '<g transform="rotate(' + r + ')"><path d="M0 -10.5V10.5"/><path d="M-2.6 -8.2 0 -6 2.6 -8.2M-2.6 8.2 0 6 2.6 8.2M-3 -4.2 0 -2.6 3 -4.2M-3 4.2 0 2.6 3 4.2"/></g>';
-      }).join("") + "</g></svg>";
     var s = document.createElement("div"); s.className = "snow"; s.setAttribute("aria-hidden", "true");
-    for (var i = 0; i < 22; i++) {
-      var f = document.createElement("i"), size = 7 + Math.random() * 11;
-      f.innerHTML = "<b>" + FLAKE + "</b>";
+    for (var i = 0; i < 18; i++) {
+      var f = document.createElement("i"); f.textContent = "✻";
       f.style.left = Math.random() * 100 + "%";
-      f.style.width = f.style.height = size + "px";
-      f.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
-      var dur = 18 + Math.random() * 16;                      // lassú esés (18–34 mp)
-      f.style.animationDuration = dur + "s";
-      f.style.animationDelay = -Math.random() * dur + "s";
-      f.firstChild.style.animationDuration = 3 + Math.random() * 3 + "s";   // ringatózás
-      f.firstChild.style.animationDelay = -Math.random() * 4 + "s";
+      f.style.fontSize = 8 + Math.random() * 10 + "px";
+      f.style.animationDuration = 10 + Math.random() * 14 + "s";
+      f.style.animationDelay = -Math.random() * 20 + "s";
       s.appendChild(f);
     }
     document.body.appendChild(s);
