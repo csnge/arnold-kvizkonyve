@@ -483,10 +483,9 @@
   }
   function helpModal() {
     modal("<h3>Hogyan működik?</h3><ul>" +
-      "<li><b>Válaszos kérdés:</b> koppints a jó válaszra.</li>" +
+      "<li><b>Feleletválasztós kérdés:</b> koppints a jó válaszra.</li>" +
       "<li><b>Nyitott kérdés:</b> gondold végig, aztán koppints a kártyára, és megnézheted a megoldást. Utána jelöld: tudtad, félig vagy nem.</li>" +
-      "<li><b>Párbaj:</b> ketten játszotok egy telefonon, felváltva.</li>" +
-      "<li>A végén újrajátszhatod, ami nem ment.</li></ul>");
+      "<li><b>Párbaj:</b> ketten játszotok egy telefonon, felváltva.</li></ul>");
   }
   function settingsModal() {
     var m = modal("<h3>Beállítások</h3>" +
