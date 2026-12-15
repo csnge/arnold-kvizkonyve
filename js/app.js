@@ -417,10 +417,16 @@
   function result() {
     var n = G.list.length;
     var wrong = G.list.filter(function (x) { return x.pts < 1; });
-    var review = wrong.length ? '<div class="review"><div class="kicker">Ezek nem mentek (' + wrong.length + ")</div>" + wrong.map(function (x) {
-      var q = x.q, a = q.type === "mc" ? q.opts[q.correct] + (q.expl ? " – " + q.expl : "") : q.a;
-      return "<details><summary>" + q.q + '</summary><div class="a">' + a + "</div></details>";
-    }).join("") + "</div>" : "";
+    // A végén minden kérdés visszanézhető: a nem sikerültek nyitva, a sikerültek egy lenyitható felirat alatt
+    var good = G.list.filter(function (x) { return x.pts >= 1; });
+    function items(list) {
+      return list.map(function (x) {
+        var q = x.q, a = q.type === "mc" ? q.opts[q.correct] + (q.expl ? " – " + q.expl : "") : q.a;
+        return "<details><summary>" + q.q + '</summary><div class="a">' + a + "</div></details>";
+      }).join("");
+    }
+    var review = (wrong.length ? '<div class="review"><div class="kicker">Ezek nem mentek (' + wrong.length + ")</div>" + items(wrong) + "</div>" : "") +
+      (good.length ? '<details class="review review-group"><summary class="kicker">Ezek sikerültek (' + good.length + ")</summary>" + items(good) + "</details>" : "");
 
     if (G.mode === "duel") {
       var a = G.duel[0], b = G.duel[1];

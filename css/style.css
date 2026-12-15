@@ -232,6 +232,12 @@ select.text { width: 100%; font: inherit; color: var(--ink); padding: 12px 40px 
 .review details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 8px; }
 .review summary { cursor: pointer; font-weight: 600; }
 .review .a { margin-top: 8px; color: var(--accent); font-weight: 600; }
+/* „Ezek sikerültek”: ugyanolyan felirat, de lenyitható (alapból csukva) */
+.review details.review-group, details.review-group { background: none; border: none; padding: 0; margin-top: 22px; }
+.review-group > summary.kicker { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; }
+.review-group > summary.kicker::-webkit-details-marker { display: none; }
+.review-group > summary.kicker::after { content: ""; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg) translateY(-3px); transition: transform .2s; }
+.review-group[open] > summary.kicker::after { transform: rotate(-135deg) translateY(-1px); }
 
 /* Konfetti (csak nagyon jó eredménynél) */
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
