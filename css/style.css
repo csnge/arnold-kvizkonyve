@@ -76,7 +76,8 @@ h2 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size:
 .hero .t-name, .hero .t-sub { position: absolute; top: 24.6%; transform: translateY(-50%); white-space: nowrap; }
 /* „ARNOLD” és „KVÍZKÖNYVE”: ugyanaz a betű és méret, az iránytű két oldalán */
 .hero .t-name, .hero .t-sub { font-family: var(--caps); font-size: 16px; letter-spacing: .14em; font-weight: 600; color: var(--accent); line-height: 1; padding-top: .18em; }
-.hero .t-name { right: calc(50% + 30px); margin-right: -.14em; }
+/* az ARNOLD nagyobb, mint a borítón: így ugyanolyan széles, mint a KVÍZKÖNYVE */
+.hero .t-name { right: calc(50% + 30px); margin-right: -.14em; font-size: 24.5px; padding-top: .14em; }
 .hero .t-sub { left: calc(50% + 30px); }
 .hero .t-sub i { font-style: normal; display: inline-block; }
 
@@ -87,7 +88,7 @@ h2 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size:
 @keyframes heroIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes write { from { clip-path: inset(-30% 100% -30% -10%); } to { clip-path: inset(-30% -10% -30% -10%); } }
 @keyframes letter { from { opacity: 0; transform: translateX(-8px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
-@media (max-width: 359px) { .hero .t-name, .hero .t-sub { font-size: 13px; letter-spacing: .1em; } .hero .t-name { right: calc(50% + 27px); margin-right: -.1em; } .hero .t-sub { left: calc(50% + 27px); } }
+@media (max-width: 359px) { .hero .t-name, .hero .t-sub { font-size: 13px; letter-spacing: .1em; } .hero .t-name { right: calc(50% + 27px); margin-right: -.1em; font-size: 20px; } .hero .t-sub { left: calc(50% + 27px); } }
 @media (prefers-reduced-motion: reduce) { .hero.intro .logo img, .hero.intro .t-name, .hero.intro .t-sub i { animation: none; } }
 .special-wrap { text-align: center; }
 .ico-logo img { display: block; height: 100px; width: auto; margin: 0 auto; }
