@@ -1,5 +1,5 @@
 /* Offline gyorsítótár. Új kiadásnál emeld a verziót, hogy a telefonok frissüljenek. */
-const VERSION = "arnold-v40";
+const VERSION = "arnold-v41";
 const FILES = ["./", "index.html", "css/style.css", "js/app.js", "data/questions.js", "manifest.webmanifest",
   "fonts/playfair-display-latin-400-italic.woff2", "fonts/playfair-display-latin-ext-400-italic.woff2",
   "fonts/nunito-sans-latin-wght-normal.woff2", "fonts/nunito-sans-latin-ext-wght-normal.woff2",
