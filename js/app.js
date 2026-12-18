@@ -71,7 +71,13 @@
   /* ---------- képernyők ---------- */
   var timerHandle = null;
   function stopTimer() { if (timerHandle) { cancelAnimationFrame(timerHandle); timerHandle = null; } }
-  function render(html) { stopTimer(); app.innerHTML = '<div class="screen">' + html + "</div>"; window.scrollTo(0, 0); }
+  // still: ugyanazon a képernyőn frissítünk (pl. beállítás választása) → nincs beúszó animáció, a görgetés helyben marad
+  function render(html, still) {
+    stopTimer();
+    var y = window.scrollY;
+    app.innerHTML = '<div class="screen' + (still ? " still" : "") + '">' + html + "</div>";
+    window.scrollTo(0, still ? y : 0);
+  }
 
   var introPlayed = false;
   function home() {
@@ -131,7 +137,7 @@
     // Belépéskor mindig az első lehetőség van kiválasztva (10 kérdés · Vegyesen · Nincs időzítő).
     // Az eredmény utáni „Új játék” viszont az előző menet beállításaival nyílik (opt.cfg).
     var cfg = Object.assign({ count: 10, type: "all", timer: 0 }, opt.cfg || {});
-    function draw() {
+    function draw(still) {
       var n = filterType(pool, cfg.type).length;
       render(
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
@@ -145,11 +151,11 @@
           '<div class="field"><label>Időzítő</label>' + timerSeg(cfg) + "</div>" +
           '<button class="primary" id="go">Indulhat!</button>' +
         "</div>"
-      );
+      , still);
       on("#back", "click", c ? (opt.from === "home" ? home : chapters) : home);
       bindSeg(cfg, draw);
-      on("#countpick", "click", function (e) { e.stopPropagation(); countPicker(cfg, n, draw); });
-      on("#timerpick", "click", function (e) { e.stopPropagation(); timerPicker(cfg, draw); });
+      on("#countpick", "click", function (e) { e.stopPropagation(); countPicker(cfg, n, function () { draw(true); }); });
+      on("#timerpick", "click", function (e) { e.stopPropagation(); timerPicker(cfg, function () { draw(true); }); });
       on("#go", "click", function () {
         var list = filterType(pool, cfg.type);
         list = c && cfg.count >= list.length ? list : pickFresh(list, cfg.count);
@@ -231,7 +237,7 @@
       var b = e.currentTarget, name = b.parentNode.dataset.name, v = b.dataset.v;
       if (v == null) return;   // a „Más” gomb külön lapot nyit
       cfg[name] = isNaN(+v) ? v : +v;
-      redraw();
+      redraw(true);
     });
   }
 
@@ -240,7 +246,7 @@
     // Belépéskor mindig az első lehetőség van kiválasztva; a játékosneveket sem jegyezzük meg (az első mezőben Arnold).
     // A „Visszavágó” az előző párbaj beállításaival és neveivel nyílik (prev).
     var cfg = Object.assign({ p1: "Arnold", p2: "", source: "mixed", per: 5, timer: 0 }, prev && prev.p1 != null ? prev : {});
-    function draw() {
+    function draw(still) {
       render(
         '<div class="topbar"><button class="iconbtn" id="back" aria-label="Vissza">←</button><div class="spacer"></div></div>' +
         '<div class="sheet">' + art(byId["05"]) +
@@ -257,12 +263,12 @@
           '<div class="field"><label>Időzítő</label>' + timerSeg(cfg) + "</div>" +
           '<button class="primary" id="go">Kezdődjön a párbaj!</button>' +
         "</div>"
-      );
+      , still);
       $("#source").value = cfg.source;
       function grab() { cfg.p1 = $("#p1").value.trim(); cfg.p2 = $("#p2").value.trim(); cfg.source = $("#source").value; }
       onAll(".seg button", "click", grab);
       bindSeg(cfg, draw);
-      on("#timerpick", "click", function (e) { e.stopPropagation(); timerPicker(cfg, draw); });
+      on("#timerpick", "click", function (e) { e.stopPropagation(); timerPicker(cfg, function () { draw(true); }); });
       on("#back", "click", home);
       on("#go", "click", function () {
         grab();
